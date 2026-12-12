@@ -21,36 +21,52 @@ function RideauxLanding() {
 
   return (
     <div className="min-h-screen bg-ink text-bone">
-      <header className="absolute z-30 top-0 left-0 w-full border-b border-white/10">
-        <div className="mx-auto max-w-container px-5 md:px-10 h-[82px] flex items-center justify-between">
-          <a href="/" className="leading-none">
-            <span className="block font-serif text-[25px] tracking-[0.16em]">OUADDI <span className="text-bronze">LIVING</span></span>
-            <span className="block mt-1 text-[8px] tracking-[0.38em] text-bone/55 uppercase">L'art du sur-mesure</span>
-          </a>
-          <a href={wa} target="_blank" rel="noreferrer" className="hidden sm:inline-flex items-center gap-3 border border-bronze/70 px-5 py-3 text-[10px] tracking-[0.2em] uppercase hover:bg-bronze hover:text-ink transition">
-            <span className="text-bronze">✦</span> Parlons de votre projet
-          </a>
-          <a href={wa} target="_blank" rel="noreferrer" className="sm:hidden text-bronze text-[11px] uppercase tracking-widest">WhatsApp ↗</a>
-        </div>
-      </header>
+      <header className="fixed top-0 left-0 right-0 z-40 bg-transparent border-b border-white/10">
+        <div className="mx-auto max-w-container px-6 md:px-10">
+          <div className="flex items-center justify-between h-28">
+            <a href="/" className="select-none">
+              <img src="uploads/logo.png" alt="Ouaddi Living" className="h-36 md:h-40 w-auto object-contain" />
+            </a>
+            <nav className="hidden lg:flex items-center gap-10">
+              {[["L'offre","#offre-rideaux"],["Inspirations","#realisations-rideaux"],["Notre méthode","#methode-rideaux"],["Devis","#devis-rideaux"]].map(([label,href]) => (
+                <a key={href} href={href} className="text-[12.5px] tracking-[0.22em] uppercase text-bone/85 hover:text-bone transition-colors duration-500">{label}</a>
+              ))}
+            </nav>
+            <a href="#devis-rideaux" className="hidden sm:inline-flex items-center gap-2.5 px-6 py-3 text-[11px] tracking-[0.18em] uppercase font-medium" style={        <section id="accueil-rideaux" className="relative h-screen min-h-[640px] w-full overflow-hidden">
+          <div className="absolute inset-0">
+            <img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=2400&q=85" alt="Salon élégant avec rideaux sur mesure" className="w-full h-full object-cover scale-[1.02]" />
+            <div className="absolute inset-0 bg-black/35" />
+            <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/20 to-ink/40" />
+          </div>
+          <div className="relative z-10 h-full">
+            <div className="mx-auto max-w-container px-6 md:px-10 h-full flex flex-col">
+              <div className="pt-28 md:pt-32">
+                <span className="text-[11px] tracking-[0.25em] uppercase text-bone/80"><span className="inline-block w-8 h-px bg-bronze align-middle mr-4 -translate-y-[2px]" />OUADDI LIVING · CASABLANCA</span>
+              </div>
+              <div className="flex-1 flex items-end pb-12 md:pb-28">
+                <div className="max-w-[1100px]">
+                  <h1 className="font-serif font-normal text-bone leading-[1.02] tracking-[-0.025em]" style={{fontSize:"clamp(3.5rem,9.5vw,8rem)"}}>
+                    Le tombé parfait,<br /><span className="italic text-bronze">sur mesure.</span>
+                  </h1>
+                  <p className="mt-10 max-w-[34ch] text-bone/80 text-[17px] md:text-[18px] leading-[1.6]">
+                    Des rideaux confectionnés pour sublimer vos espaces.
+                    <span className="block mt-2 text-mist">Vous choisissez le tissu. Nous nous occupons du reste.</span>
+                  </p>
+                  <div className="mt-12 flex flex-wrap items-center gap-5 md:gap-8">
+                    <a href="#devis-rideaux" className="inline-flex items-center gap-3 bg-bronze hover:bg-[#C9A46E] text-ink px-7 py-4 text-[13px] tracking-[0.18em] uppercase transition-colors duration-500">Demander mon devis <span>↗</span></a>
+                    <a href="#realisations-rideaux" className="inline-flex items-center gap-3 text-bone/90 border-b border-bone/25 hover:border-bronze pb-2 text-[13px] tracking-[0.18em] uppercase transition-colors duration-500">Découvrir nos réalisations <span>↓</span></a>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="hidden md:flex md:flex-col absolute bottom-8 left-1/2 -translate-x-1/2 items-center gap-4 pointer-events-none">
+              <span className="text-[11px] tracking-[0.25em] uppercase text-bone/60">Découvrir</span>
+              <div className="relative w-px h-16 overflow-hidden bg-bone/15"><div className="absolute left-0 top-0 w-full h-8 bg-bronze animate-pulse" /></div>
+            </div>
+          </div>
+        </section>
 
-      <main>
-        <section className="relative min-h-[760px] h-[92svh] max-h-[980px] flex items-end overflow-hidden">
-          <img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=2400&q=85" alt="Salon élégant avec rideaux raffinés" className="absolute inset-0 w-full h-full object-cover object-center" />
-          <div className="absolute inset-0 bg-black/45" />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/30 to-black/20" />
-          <div className="relative z-10 w-full mx-auto max-w-container px-6 md:px-10 pb-20 md:pb-28 pt-36">
-            <div className="max-w-[900px]">
-              <p className="text-[10px] md:text-xs tracking-[0.34em] uppercase text-bronze mb-7">OUADDI LIVING · CASABLANCA</p>
-              <h1 className="font-serif font-light leading-[0.92] tracking-[-0.035em] text-[clamp(3.4rem,8vw,7.5rem)]">
-                Le tombé parfait.<br /><span className="italic text-bronze">Votre signature.</span>
-              </h1>
-              <p className="mt-8 max-w-[560px] text-bone/85 text-base md:text-lg leading-relaxed">
-                Des rideaux confectionnés sur mesure pour sublimer vos espaces. Vous choisissez le tissu, nous nous occupons de chaque détail.
-              </p>
-              <div className="mt-10 flex flex-col sm:flex-row gap-4 sm:items-center">
-                <button onClick={jump} className="bg-bronze text-ink px-8 py-5 text-[11px] tracking-[0.2em] uppercase hover:bg-[#C9A46E] transition">Demander mon devis <span className="ml-3">↗</span></button>
-                <a href="#realisations-rideaux" className="text-bone/85 text-[11px] tracking-[0.18em] uppercase border-b border-bone/40 pb-2 w-fit">Découvrir nos réalisations ↓</a>
+>Découvrir nos réalisations ↓</a>
               </div>
               <div className="mt-14 flex flex-wrap gap-x-8 gap-y-3 text-[10px] tracking-[0.15em] uppercase text-bone/65">
                 <span>✦ Confection sur mesure</span><span>✦ Tissu inclus</span><span>✦ Pose & livraison</span>
@@ -106,7 +122,7 @@ function RideauxLanding() {
           </div>
         </section>
 
-        <section className="py-20 bg-[#B8935A] text-ink">
+        <section id="offre-rideaux" className="py-20 bg-[#B8935A] text-ink">
           <div className="max-w-container mx-auto px-6 md:px-10 flex flex-col md:flex-row md:items-center justify-between gap-8">
             <div><p className="text-[10px] tracking-[0.25em] uppercase">Une prestation complète</p><h2 className="font-serif text-4xl md:text-5xl mt-3">À partir de 550 DH / mètre linéaire</h2><p className="text-sm mt-3 max-w-2xl text-ink/75">Pour les rideaux manuels : tissu, confection, transport, livraison et pose inclus. Hauteur standard jusqu'à 270 cm pour les modèles wave.</p></div>
             <button onClick={jump} className="shrink-0 border border-ink px-7 py-5 text-[10px] tracking-[0.2em] uppercase hover:bg-ink hover:text-bone transition">Obtenir mon devis ↗</button>
