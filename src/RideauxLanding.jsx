@@ -45,29 +45,21 @@ function RideauxLanding() {
           <div className="relative z-10 h-full">
             <div className="mx-auto max-w-container px-6 md:px-10 h-full flex flex-col">
               <div className="pt-28 md:pt-32">
-                {M && <M.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.0, delay: 0.35, ease: [0.2,0.7,0.2,1] }} className="kicker text-bone/80">
-                  <span className="inline-block w-8 h-px bg-bronze align-middle mr-4 -translate-y-[2px]" />OUADDI LIVING · RIDEAUX SUR MESURE
-                </M.div>}
+                <span className="kicker text-bone/80"><span className="inline-block w-8 h-px bg-bronze align-middle mr-4 -translate-y-[2px]" />OUADDI LIVING · CASABLANCA</span>
               </div>
               <div className="flex-1 flex items-end pb-12 md:pb-28">
                 <div className="max-w-[1100px]">
-                  {M ? <>
-                    <M.h1 initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.1, delay: 0.55, ease: [0.2,0.7,0.2,1] }} className="display text-bone" style={{ fontSize: "clamp(3.5rem, 9.5vw, 8rem)", letterSpacing: "-0.025em" }}>
-                      Le tombé parfait,<br /><span className="italic text-bronze">sur mesure.</span>
-                    </M.h1>
-                    <M.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.0, delay: 0.95, ease: [0.2,0.7,0.2,1] }} className="mt-10 max-w-[34ch] text-bone/80 text-[17px] md:text-[18px] leading-[1.6]">
-                      Des rideaux confectionnés pour sublimer vos espaces.<br className="hidden md:block" />
-                      <span className="block md:inline mt-2 md:mt-0 text-mist">Vous choisissez le tissu. Nous nous occupons du reste.</span>
-                    </M.p>
-                    <M.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.0, delay: 1.15, ease: [0.2,0.7,0.2,1] }} className="mt-12 flex flex-wrap items-center gap-5 md:gap-8">
-                      <a href="#devis-rideaux" className="group inline-flex items-center gap-3 bg-bronze hover:bg-[#C9A46E] text-ink px-7 py-4 text-[13px] tracking-[0.18em] uppercase transition-colors duration-500">Demander mon devis <span>↗</span></a>
-                      <a href="#realisations-rideaux" className="inline-flex items-center gap-3 text-bone/90 hover:text-bone border-b border-bone/25 hover:border-bronze pb-2 text-[13px] tracking-[0.18em] uppercase transition-colors duration-500">Découvrir nos réalisations <span>↓</span></a>
-                    </M.div>
-                  </> : <div>
-                    <h1 className="display text-bone" style={{fontSize:"clamp(3.5rem, 9.5vw, 8rem)"}}>Le tombé parfait,<br /><span className="italic text-bronze">sur mesure.</span></h1>
-                    <p className="mt-10 max-w-[34ch] text-bone/80 text-[17px] md:text-[18px] leading-[1.6]">Des rideaux confectionnés pour sublimer vos espaces.<span className="block mt-2 text-mist">Vous choisissez le tissu. Nous nous occupons du reste.</span></p>
-                    <div className="mt-12 flex flex-wrap items-center gap-5 md:gap-8"><a href="#devis-rideaux" className="bg-bronze text-ink px-7 py-4 text-[13px] tracking-[0.18em] uppercase">Demander mon devis ↗</a><a href="#realisations-rideaux" className="text-bone/90 border-b border-bone/25 pb-2 text-[13px] tracking-[0.18em] uppercase">Découvrir nos réalisations ↓</a></div>
-                  </div>}
+                  <h1 className="display text-bone" style={{fontSize:"clamp(3.5rem, 9.5vw, 8rem)",letterSpacing:"-0.025em"}}>
+                    Le tombé parfait,<br /><span className="italic text-bronze">sur mesure.</span>
+                  </h1>
+                  <p className="mt-10 max-w-[34ch] text-bone/80 text-[17px] md:text-[18px] leading-[1.6]">
+                    Des rideaux confectionnés pour sublimer vos espaces.<br className="hidden md:block" />
+                    <span className="block md:inline mt-2 md:mt-0 text-mist">Vous choisissez le tissu. Nous nous occupons du reste.</span>
+                  </p>
+                  <div className="mt-12 flex flex-wrap items-center gap-5 md:gap-8">
+                    <a href="#devis-rideaux" className="inline-flex items-center gap-3 bg-bronze hover:bg-[#C9A46E] text-ink px-7 py-4 text-[13px] tracking-[0.18em] uppercase transition-colors duration-500">Demander mon devis <span>↗</span></a>
+                    <a href="#realisations-rideaux" className="inline-flex items-center gap-3 text-bone/90 hover:text-bone border-b border-bone/25 hover:border-bronze pb-2 text-[13px] tracking-[0.18em] uppercase transition-colors duration-500">Découvrir nos réalisations <span>↓</span></a>
+                  </div>
                 </div>
               </div>
             </div>
