@@ -1,0 +1,15 @@
+{
+  "name": "ouaddi-rideaux-build",
+  "private": true,
+  "description": "Construit la version rapide de la page rideaux (JS précompilé + CSS Tailwind figé). Lancer : cd scripts && npm install && npm run build",
+  "scripts": {
+    "build": "node build-rideaux.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.2",
+    "framer-motion": "11.11.17",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "tailwindcss": "3.4.17"
+  }
+}

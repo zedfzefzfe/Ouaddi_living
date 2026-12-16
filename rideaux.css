@@ -24,3 +24,35 @@
   color: #2C2620;
 }
 .rd-step-d { display: block; margin-top: 0.35rem; font-size: 15px; line-height: 1.6; color: #F5EFE6; }
+
+/* Bouton lecture discret : visible seulement si l'appareil bloque la lecture
+   automatique (iPhone en mode économie d'énergie, préférence « réduire les animations »). */
+.rd-tap-play { background: transparent; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.rd-tap-play-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 58px; height: 58px; border-radius: 9999px;
+  padding-left: 3px;
+  color: #EFE8DC;
+  background: rgba(11, 11, 11, 0.38);
+  border: 1px solid rgba(239, 232, 220, 0.55);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  transition: transform 400ms cubic-bezier(.2,.7,.2,1), background-color 400ms;
+}
+.rd-tap-play:hover .rd-tap-play-btn,
+.rd-tap-play:focus-visible .rd-tap-play-btn { transform: scale(1.06); background: rgba(184, 147, 90, 0.55); }
+
+/* Contraste lisible (accessibilité, PageSpeed) : sur cette page seulement,
+   textes un peu plus foncés sur les sections taupe (#C8B59E) et crème (#E8E1D5).
+   Même famille de bruns, seulement assez sombres pour être lus facilement. */
+.colsig-section .colsig-kicker,
+.colsig-section .colsig-sig-heading,
+.colsig-section .colsig-caption,
+.colsig-section .colsig-chapter { color: #55412D; }
+.colsig-section .colsig-headline em { color: #6B5240; }
+.colsig-section .colsig-body,
+.rd-step-d { color: #3A2F26; }
+.rd-step-n { color: #5C3828; }
+.collections-kicker-warm,
+.coll-car-desc,
+.collections-hint,
+.collections-hint::after { color: #6B5240; }

@@ -222,6 +222,100 @@ const rdPush = (event, params = {}) => {
 };
 const rdReduced = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/* ─── Vidéos : lecture automatique fiable (iPhone en mode économie d'énergie) ──
+   iOS bloque la lecture automatique quand l'iPhone est en mode économie
+   d'énergie ou batterie faible. Aucun site ne peut lever ce blocage, donc :
+   - l'affiche (première image) reste toujours visible et nette ;
+   - on relance la vidéo au premier toucher ou clic sur la page ;
+   - si elle est toujours bloquée, un bouton lecture discret apparaît
+     (un toucher sur ce bouton suffit à la lancer, même en économie d'énergie). */
+const rdBlockedVideos = new Set();
+let rdGestureBound = false;
+const rdRetryBlocked = () => {
+  rdBlockedVideos.forEach((v) => v.__rdTry && v.__rdTry());
+};
+const rdBindGesture = () => {
+  if (rdGestureBound) return;
+  rdGestureBound = true;
+  ["touchend", "click", "keydown"].forEach((t) =>
+    document.addEventListener(t, rdRetryBlocked, { passive: true, capture: true })
+  );
+};
+
+function useRdAutoplay() {
+  const videoRef = React.useRef(null);
+  const [blocked, setBlocked] = React.useState(false);
+
+  React.useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    // Conditions demandées par iOS pour la lecture automatique
+    v.muted = true;
+    v.defaultMuted = true;
+    v.setAttribute("muted", "");
+    v.setAttribute("playsinline", "");
+    v.setAttribute("webkit-playsinline", "");
+
+    let visible = false;
+    const tryPlay = () => {
+      if (!visible) return;
+      const p = v.play();
+      if (p && p.then) {
+        p.then(() => { rdBlockedVideos.delete(v); setBlocked(false); })
+         .catch(() => { rdBlockedVideos.add(v); rdBindGesture(); setBlocked(true); });
+      }
+    };
+    v.__rdTry = tryPlay;
+    const onPlaying = () => { rdBlockedVideos.delete(v); setBlocked(false); };
+    v.addEventListener("playing", onPlaying);
+
+    if (!("IntersectionObserver" in window)) { visible = true; if (!rdReduced()) tryPlay(); else setBlocked(true); }
+    const io = "IntersectionObserver" in window ? new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible) {
+        if (rdReduced()) setBlocked(true);
+        else tryPlay();
+      } else if (!v.paused) v.pause();
+    }, { threshold: 0.3 }) : null;
+    if (io) io.observe(v);
+
+    return () => {
+      if (io) io.disconnect();
+      v.removeEventListener("playing", onPlaying);
+      rdBlockedVideos.delete(v);
+      delete v.__rdTry;
+    };
+  }, []);
+
+  const playNow = (e) => {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    const v = videoRef.current;
+    if (!v) return;
+    v.muted = true;
+    const p = v.play();
+    if (p && p.then) p.then(() => setBlocked(false)).catch(() => {});
+    else setBlocked(false);
+  };
+
+  return { videoRef, blocked, playNow };
+}
+
+// Bouton lecture discret, affiché seulement si l'appareil bloque la lecture automatique
+function RdTapToPlay({ onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label="Lire la vidéo"
+      className="rd-tap-play absolute inset-0 z-[2] flex items-center justify-center"
+    >
+      <span className="rd-tap-play-btn">
+        <svg width="14" height="16" viewBox="0 0 8 10" fill="currentColor" aria-hidden="true"><path d="M0 0l8 5-8 5V0z" /></svg>
+      </span>
+    </button>
+  );
+}
+
 /* ─── Hero (motif Hero de l'accueil, avec fondu entre photos) ─────────── */
 
 function RdHero() {
@@ -328,17 +422,7 @@ const RD_INTRO_VIDEO = {
 };
 
 function RdIntroVideo() {
-  const ref = React.useRef(null);
-  React.useEffect(() => {
-    const v = ref.current;
-    if (!v || !("IntersectionObserver" in window)) return;
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !rdReduced()) v.play().catch(() => {});
-      else v.pause();
-    }, { threshold: 0.3 });
-    io.observe(v);
-    return () => io.disconnect();
-  }, []);
+  const { videoRef: ref, blocked, playNow } = useRdAutoplay();
 
   const box = (
     <div
@@ -357,6 +441,7 @@ function RdIntroVideo() {
       >
         <source src={RD_INTRO_VIDEO.src} type="video/mp4" />
       </video>
+      {blocked && <RdTapToPlay onClick={playNow} />}
     </div>
   );
   if (!M) return box;
@@ -749,19 +834,8 @@ function RdTypes() {
 /* ─── Vidéo (motif Collection Signature de l'accueil) ─────────────────── */
 
 function RdVideo() {
-  const videoRef = React.useRef(null);
-
   // Lecture seulement quand la vidéo est visible (économie de données mobile)
-  React.useEffect(() => {
-    const v = videoRef.current;
-    if (!v || !("IntersectionObserver" in window)) return;
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !rdReduced()) v.play().catch(() => {});
-      else v.pause();
-    }, { threshold: 0.3 });
-    io.observe(v);
-    return () => io.disconnect();
-  }, []);
+  const { videoRef, blocked, playNow } = useRdAutoplay();
 
   const videoCol = (
     <div className="colsig-video-col">
@@ -780,6 +854,7 @@ function RdVideo() {
             <source src="uploads/rideaux/voilages-wave-lumiere.mp4" type="video/mp4" />
           </video>
         </div>
+        {blocked && <RdTapToPlay onClick={playNow} />}
         <div className="colsig-video-overlay" />
         <div className="colsig-play-indicator">
           <svg width="8" height="10" viewBox="0 0 8 10" fill="currentColor" aria-hidden="true"><path d="M0 0l8 5-8 5V0z" /></svg>
@@ -1016,17 +1091,7 @@ function RdOffre() {
 /* ─── Tissus (fond crème, comme le carrousel de l'accueil) ────────────── */
 
 function RdTissus() {
-  const videoRef = React.useRef(null);
-  React.useEffect(() => {
-    const v = videoRef.current;
-    if (!v || !("IntersectionObserver" in window)) return;
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !rdReduced()) v.play().catch(() => {});
-      else v.pause();
-    }, { threshold: 0.3 });
-    io.observe(v);
-    return () => io.disconnect();
-  }, []);
+  const { videoRef, blocked, playNow } = useRdAutoplay();
 
   return (
     <section id="tissus" className="relative py-20 md:py-32" style={{ background: "#E8E1D5" }}>
@@ -1061,6 +1126,7 @@ function RdTissus() {
               >
                 <source src={RD_TISSUS_VIDEO.src} type="video/mp4" />
               </video>
+              {blocked && <RdTapToPlay onClick={playNow} />}
               <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
               <div className="absolute left-5 bottom-5 right-5">
                 <span className="colsig-play-indicator" style={{ position: "static", display: "inline-flex" }}>
@@ -1090,7 +1156,7 @@ function RdTissus() {
             Choisir mon tissu avec vous
             <svg className="colsig-btn-arrow" width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M1 5h12M8 1l4 4-4 4" /></svg>
           </a>
-          <span className="text-[13px]" style={{ color: "#8B7355" }}>Teintes indicatives : le rendu varie selon la lumière de chaque pièce.</span>
+          <span className="text-[13px]" style={{ color: "#6B5240" }}>Teintes indicatives : le rendu varie selon la lumière de chaque pièce.</span>
         </Reveal>
       </div>
     </section>
