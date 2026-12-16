@@ -22,8 +22,8 @@ const RD_NAV = [
   { label: "Nos rideaux",   href: "#rideaux" },
   { label: "Tissus",        href: "#tissus" },
   { label: "Réalisations",  href: "#realisations" },
-  { label: "Questions",     href: "#questions" },
   { label: "Devis",         href: "#devis" },
+  { label: "Questions",     href: "#questions" },
 ];
 
 const RD_HERO = [
@@ -1017,8 +1017,8 @@ function RideauxPage() {
         <RdVideo />
         <RdRealisations />
         <RdOffre />
-        <RdQuestions />
         <RdDevis />
+        <RdQuestions />
       </main>
       <Footer linkPrefix="./" />
       <RdQuoteFloat />
