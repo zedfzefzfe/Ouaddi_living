@@ -124,7 +124,7 @@ const RD_EMAILJS = {
 // CRM Ouaddi (application lead-crm, base Supabase) : coller ici l'URL du projet Supabase
 // et sa clé publishable / anon (publique, faite pour la page). JAMAIS la clé secrète service_role.
 // Vide = aucun envoi vers le CRM.
-const RD_CRM = { supabaseUrl: "", publishableKey: "" };
+const RD_CRM = { supabaseUrl: "https://ibxatbthfebuzlwptyzi.supabase.co", publishableKey: "sb_publishable_zopNxHKU8cdo9B1WprQZdw_k0UQU2Eo" };
 
 const rdWithTimeout = (ms) => {
   if (typeof AbortController !== "function") return { signal: undefined, done: () => {} };
@@ -180,26 +180,25 @@ const rdSendEmail = async (lead) => {
   }
 };
 
-// Crée la demande dans le CRM (table leads, statut « Nouveau » par défaut,
-// autorisé pour les visiteurs par la règle anon_insert_new_leads). Sans effet tant que RD_CRM est vide.
+// Crée la demande dans le CRM Ouaddi (lead « Nouveau », service rideaux) via la fonction
+// submit_site_lead (voir supabase/site-lead-rideaux.sql). Le site ne peut ni lire ni modifier les leads.
 const rdSendCrm = async (lead) => {
   if (!RD_CRM.supabaseUrl || !RD_CRM.publishableKey) return false;
   const t = rdWithTimeout(10000);
   try {
-    const res = await fetch(`${RD_CRM.supabaseUrl.replace(/\/$/, "")}/rest/v1/leads`, {
+    const res = await fetch(`${RD_CRM.supabaseUrl.replace(/\/$/, "")}/rest/v1/rpc/submit_site_lead`, {
       method: "POST",
       keepalive: true,
       headers: {
         apikey: RD_CRM.publishableKey,
         "Content-Type": "application/json",
-        Prefer: "return=minimal",
       },
       body: JSON.stringify({
-        nom: lead.name,
-        telephone: lead.phone,
-        ville: lead.city,
-        source: "landing",
-        notes: `Rideaux sur mesure · Projet : ${lead.type}`,
+        p_full_name: lead.name,
+        p_phone: String(lead.phone || "").replace(/\D/g, ""),
+        p_city: lead.city,
+        p_project: lead.type,
+        p_page: lead.page,
       }),
       signal: t.signal,
     });
