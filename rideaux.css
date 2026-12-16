@@ -68,3 +68,10 @@
 
 /* Pied de page : mention légale lisible (contraste) */
 footer .text-mist\/70 { color: #8A8578; }
+
+/* Bouton WhatsApp après l'envoi du formulaire : action principale de l'écran « Merci » */
+.rd-wa-cta { background: #25D366; color: #0B0B0B; border-radius: 2px; box-shadow: 0 10px 30px -8px rgba(37, 211, 102, 0.55); transition: background-color .3s ease, transform .3s ease, box-shadow .3s ease; animation: rdWaGlow 2.4s ease-in-out infinite; }
+.rd-wa-cta:hover, .rd-wa-cta:focus-visible { background: #2EE06F; transform: translateY(-2px); box-shadow: 0 14px 36px -8px rgba(37, 211, 102, 0.7); }
+.rd-wa-cta:focus-visible { outline: 2px solid #F4EFE6; outline-offset: 3px; }
+@keyframes rdWaGlow { 0%, 100% { box-shadow: 0 10px 30px -8px rgba(37, 211, 102, 0.55); } 50% { box-shadow: 0 10px 40px -4px rgba(37, 211, 102, 0.85); } }
+@media (prefers-reduced-motion: reduce) { .rd-wa-cta { animation: none; transition: none; } }
