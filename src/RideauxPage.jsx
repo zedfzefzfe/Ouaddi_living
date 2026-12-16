@@ -1137,14 +1137,15 @@ function RdDevis() {
 
   const chip = (active) =>
     `px-4 py-2 text-[12.5px] tracking-[0.12em] uppercase border transition-colors duration-500 ${
-      active ? "border-bronze text-ink bg-bronze" : "border-bone/20 text-bone/85 hover:border-bronze hover:text-bronze"
+      active ? "border-bronze text-ink bg-bronze" : "border-bone/40 text-bone hover:border-bronze hover:text-bronze"
     }`;
 
   return (
-    <section id="devis" data-screen-label="devis" className="relative py-20 md:py-32 overflow-hidden">
+    <section id="devis" data-screen-label="devis" className="rd-devis relative py-20 md:py-32 overflow-hidden">
       <div className="absolute inset-0">
         <SmoothImg src={RD_IMG("voilage-salon-chaleureux")} alt="" className="scale-[1.03]" />
-        <div className="absolute inset-0 bg-[#0B0B0B]/75" />
+        <div className="absolute inset-0 bg-[#0B0B0B]/85" />
+        <div className="absolute inset-0 bg-gradient-to-b from-ink/60 via-transparent to-ink/70" />
         <div className="absolute inset-0 noise" />
       </div>
 
@@ -1157,14 +1158,14 @@ function RdDevis() {
             </h2>
           </Reveal>
           <Reveal delay={0.15}>
-            <p className="mt-6 text-mist text-[16px] md:text-[17px] leading-[1.7]">
+            <p className="mt-6 text-bone/80 text-[16px] md:text-[17px] leading-[1.7]">
               Voilages, rideaux occultants ou double rideaux : laissez-nous vos coordonnées et parlez-nous
               de votre projet, nous préparons votre devis.
             </p>
           </Reveal>
         </div>
 
-        <div className="mt-16 md:mt-20 max-w-2xl mx-auto">
+        <div className="rd-devis-panel mt-12 md:mt-16 max-w-2xl mx-auto px-6 py-9 md:px-12 md:py-12">
           {sent ? (
             <div id="devis-merci" ref={thanksRef} className="text-center py-12" data-devis-status="envoye">
               <div className="mx-auto w-14 h-14 rounded-full border border-bronze text-bronze flex items-center justify-center mb-6">
@@ -1222,7 +1223,7 @@ function RdDevis() {
                   <IconArrowRight size={16} stroke={1.8} />
                 </BronzeButton>
                 {touched && !valid && (
-                  <span className="text-mist text-[12.5px]">Merci d'indiquer votre nom, un numéro valide, le type de projet et la ville.</span>
+                  <span className="text-bone/80 text-[12.5px] text-center">Merci d'indiquer votre nom, un numéro valide, le type de projet et la ville.</span>
                 )}
               </div>
             </form>

@@ -763,3 +763,17 @@ body.no-scroll { overflow: hidden; }
   .colsig-video-wrap.rd-colsig-vertical { width: min(100%, calc(min(80vh, 760px) * 9 / 16)); }
 }
 .rd-colsig-vertical + .colsig-caption { text-align: center; }
+
+/* Rideaux : formulaire de devis lisible sur la photo (panneau sombre, contrastes renforcés) */
+.rd-devis-panel {
+  background: rgba(14, 13, 12, 0.92);
+  border: 1px solid rgba(184, 147, 90, 0.3);
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.8);
+}
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .rd-devis-panel { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+}
+.rd-devis .oll-label { color: rgba(239, 232, 220, 0.88); font-size: 11.5px; }
+.rd-devis .oll-input { border-bottom-color: rgba(239, 232, 220, 0.45); }
+.rd-devis .oll-input:focus { border-bottom-color: var(--bronze); }
+.rd-devis .oll-input::placeholder { color: rgba(239, 232, 220, 0.5); }
