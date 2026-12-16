@@ -22,8 +22,8 @@ const RD_NAV = [
   { label: "Nos rideaux",   href: "#rideaux" },
   { label: "Tissus",        href: "#tissus" },
   { label: "Réalisations",  href: "#realisations" },
-  { label: "Questions",     href: "#questions" },
   { label: "Devis",         href: "#devis" },
+  { label: "Questions",     href: "#questions" },
 ];
 
 const RD_HERO = [
@@ -168,7 +168,7 @@ function RdHero() {
             >
               <span className="kicker text-bone/80">
                 <span className="inline-block w-8 h-px bg-bronze align-middle mr-4 -translate-y-[2px]" />
-                Rideaux sur mesure · Casablanca & Rabat
+                Rideaux de luxe · Casablanca & Rabat
               </span>
             </M.div>
           )}
@@ -182,22 +182,22 @@ function RdHero() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 1.1, delay: 0.55, ease: [0.2, 0.7, 0.2, 1] }}
                     className="display text-bone"
-                    style={{ fontSize: "clamp(3.5rem, 9.5vw, 8rem)", letterSpacing: "-0.025em" }}
+                    style={{ fontSize: "clamp(3rem, 8vw, 7.25rem)", letterSpacing: "-0.025em" }}
                   >
-                    La lumière,
+                    Rideaux sur mesure
                     <br />
-                    <span className="italic text-bronze">sur mesure.</span>
+                    <span className="italic text-bronze">de luxe.</span>
                   </M.h1>
 
                   <M.p
                     initial={{ opacity: 0, y: 16 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 1.0, delay: 0.95, ease: [0.2, 0.7, 0.2, 1] }}
-                    className="mt-10 max-w-[38ch] text-bone/80 text-[17px] md:text-[18px] leading-[1.6]"
+                    className="mt-10 max-w-[46ch] text-bone/80 text-[17px] md:text-[18px] leading-[1.6]"
                   >
-                    Voilages, rideaux occultants et double rideaux confectionnés pour vos fenêtres, à Casablanca et Rabat.
+                    Voilages, rideaux occultants et double rideaux confectionnés sur mesure dans des tissus choisis avec soin, pour les intérieurs d'exception à Casablanca et Rabat.
                     <br className="hidden md:block" />
-                    <span className="block md:inline mt-2 md:mt-0 text-mist"> Tissu, confection et pose inclus.</span>
+                    <span className="block md:inline mt-2 md:mt-0 text-mist"> Conseil, confection et pose à domicile.</span>
                   </M.p>
 
                   <M.div
@@ -1017,8 +1017,8 @@ function RideauxPage() {
         <RdVideo />
         <RdRealisations />
         <RdOffre />
-        <RdQuestions />
         <RdDevis />
+        <RdQuestions />
       </main>
       <Footer linkPrefix="./" />
       <RdQuoteFloat />
