@@ -12,7 +12,7 @@ const RD_W = {
   "voilage-baie-vitree": 736, "salon-led-rideaux": 960, "voilage-salon-chaleureux": 900,
   "salon-voilage-clair": 1000, "rideaux-baie-terrasse": 1200, "voilage-wave-mur": 736,
   "chambre-rideaux-occultants": 736, "salle-a-manger-corniche-led": 1080, "voilage-blanc-wave": 683,
-  "nuancier-voilages": 736, "voilages-naturels": 736,
+  "nuancier-voilages": 736, "voilages-naturels": 736, "salon-voilages-wave-led": 900,
 };
 const RD_IMG = (name) => `uploads/rideaux/${name}.webp`;
 const RD_IMG_SET = (name) => `uploads/rideaux/${name}-sm.webp 640w, uploads/rideaux/${name}.webp ${RD_W[name] || 1200}w`;
@@ -26,11 +26,8 @@ const RD_NAV = [
   { label: "Questions",     href: "#questions" },
 ];
 
-const RD_HERO = [
-  { name: "salle-a-manger-corniche-led", alt: "Voilages à plis wave sous une corniche éclairée, autour d'une salle à manger" },
-  { name: "rideaux-baie-terrasse",       alt: "Rideaux à plis wave devant une baie vitrée donnant sur une terrasse" },
-  { name: "salon-voilage-clair",         alt: "Voilage clair à plis wave derrière un canapé" },
-];
+// Photo de fond du hero : une seule image fixe (salle à manger, corniche éclairée)
+const RD_HERO = { name: "salle-a-manger-corniche-led", alt: "Voilages à plis wave sous une corniche éclairée, autour d'une salle à manger" };
 
 // Carrousel (motif « Collections » de la page d'accueil)
 const RD_CAROUSEL = [
@@ -46,7 +43,7 @@ const RD_CAROUSEL = [
 
 // Types détaillés
 const RD_TYPES = [
-  { n: "01", title: "Voilages", img: "voilage-blanc-wave",
+  { n: "01", title: "Voilages", img: "salon-voilages-wave-led",
     text: "Des tissus légers qui filtrent le jour sans l'éteindre. Ils apportent intimité et douceur à la pièce." },
   { n: "02", title: "Rideaux occultants", img: "chambre-rideaux-occultants",
     text: "Des tissus plus denses pour couper la lumière, idéals pour les chambres et les grandes baies." },
@@ -129,29 +126,18 @@ const rdReduced = () => window.matchMedia && window.matchMedia("(prefers-reduced
 /* ─── Hero (motif Hero de l'accueil, avec fondu entre photos) ─────────── */
 
 function RdHero() {
-  const [i, setI] = React.useState(0);
-  React.useEffect(() => {
-    if (rdReduced()) return;
-    const t = setInterval(() => setI((v) => (v + 1) % RD_HERO.length), 7000);
-    return () => clearInterval(t);
-  }, []);
-
   return (
     <section id="accueil" data-screen-label="hero" className="relative h-screen min-h-[640px] w-full overflow-hidden">
       <div className="absolute inset-0 bg-ink">
-        {RD_HERO.map((h, k) => (
-          <div key={h.name} className={`rd-hero-slide ${k === i ? "is-active" : ""}`} aria-hidden={k !== i}>
-            <img
-              src={RD_IMG(h.name)}
-              srcSet={RD_IMG_SET(h.name)}
-              sizes="100vw"
-              alt={h.alt}
-              loading={k === 0 ? "eager" : "lazy"}
-              fetchpriority={k === 0 ? "high" : undefined}
-              className="w-full h-full object-cover"
-            />
-          </div>
-        ))}
+        <img
+          src={RD_IMG(RD_HERO.name)}
+          srcSet={RD_IMG_SET(RD_HERO.name)}
+          sizes="100vw"
+          alt={RD_HERO.alt}
+          loading="eager"
+          fetchpriority="high"
+          className="absolute inset-0 w-full h-full object-cover"
+        />
         <div className="absolute inset-0 bg-black/35" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/20 to-ink/40" />
         <div className="absolute inset-0 noise" />
@@ -229,17 +215,6 @@ function RdHero() {
           </div>
         </div>
 
-        {/* Points du diaporama */}
-        <div className="absolute bottom-8 right-6 md:right-10 flex gap-2">
-          {RD_HERO.map((_, k) => (
-            <button
-              key={k}
-              onClick={() => setI(k)}
-              aria-label={`Photo ${k + 1}`}
-              className={`h-[2px] transition-all duration-700 ${k === i ? "w-10 bg-bronze" : "w-5 bg-bone/30 hover:bg-bone/60"}`}
-            />
-          ))}
-        </div>
       </div>
     </section>
   );
@@ -691,7 +666,7 @@ function RdVideo() {
 
   const videoCol = (
     <div className="colsig-video-col">
-      <div className="colsig-video-wrap">
+      <div className="colsig-video-wrap rd-colsig-vertical">
         <div className="colsig-video-zoom">
           <video
             ref={videoRef}
@@ -700,10 +675,10 @@ function RdVideo() {
             loop
             playsInline
             preload="none"
-            poster="uploads/rideaux/rideaux-salon-poster.jpg"
-            aria-label="Double rideaux dans un salon"
+            poster="uploads/rideaux/voilages-wave-lumiere-poster.jpg"
+            aria-label="Voilages à plis wave qui filtrent la lumière du jour"
           >
-            <source src="uploads/rideaux/rideaux-salon.mp4" type="video/mp4" />
+            <source src="uploads/rideaux/voilages-wave-lumiere.mp4" type="video/mp4" />
           </video>
         </div>
         <div className="colsig-video-overlay" />
@@ -712,7 +687,7 @@ function RdVideo() {
           <span>En mouvement</span>
         </div>
       </div>
-      <p className="colsig-caption">— Réalisation Ouaddi · Salon</p>
+      <p className="colsig-caption">— Réalisation Ouaddi · Voilages wave</p>
     </div>
   );
 
@@ -976,8 +951,8 @@ function RdTissus() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
           {/* Vidéo du tissu en mouvement */}
-          <Reveal className="lg:col-span-5">
-            <div className="relative overflow-hidden h-full min-h-[340px] lg:min-h-[560px]" style={{ border: "1px solid rgba(139,115,85,0.2)", background: "#D9D0C4" }}>
+          <Reveal className="lg:col-span-5 flex justify-center lg:justify-start">
+            <div className="rd-vertical-video relative overflow-hidden" style={{ aspectRatio: "9 / 16", border: "1px solid rgba(139,115,85,0.2)", background: "#D9D0C4" }}>
               <video
                 ref={videoRef}
                 className="absolute inset-0 w-full h-full object-cover"
