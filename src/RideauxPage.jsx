@@ -111,7 +111,7 @@ const RD_CITIES = ["Casablanca", "Rabat", "Bouskoura", "Dar Bouazza", "Autre vil
 
 // Suivi Google Ads : coller ici l'identifiant de conversion (ex. "AW-123456789/AbCdEfGh")
 // une fois l'action de conversion créée. Vide = aucun envoi de conversion.
-const RD_ADS = { conversionSendTo: "" };
+const RD_ADS = { conversionSendTo: "AW-16629474444/B0cyCM_5_s0dEIzxnLNF" };
 
 // Envoi des demandes de devis par email (EmailJS, service Gmail « Contact Us »).
 // La clé publique EmailJS est faite pour être visible dans la page.
