@@ -113,6 +113,91 @@ const RD_CITIES = ["Casablanca", "Rabat", "Bouskoura", "Dar Bouazza", "Autre vil
 // une fois l'action de conversion créée. Vide = aucun envoi de conversion.
 const RD_ADS = { conversionSendTo: "" };
 
+// Envoi des demandes de devis par email (EmailJS, service Gmail « Contact Us »).
+// La clé publique EmailJS est faite pour être visible dans la page.
+const RD_EMAILJS = {
+  serviceId: "service_2kwgule",
+  templateId: "template_rfumo9m",
+  publicKey: "nJvi0YNaPwFYlHgkE",
+};
+
+// CRM : coller ici l'adresse (webhook ou API) qui reçoit les demandes en JSON.
+// Vide = aucun envoi vers le CRM.
+const RD_CRM = { endpoint: "" };
+
+const rdWithTimeout = (ms) => {
+  if (typeof AbortController !== "function") return { signal: undefined, done: () => {} };
+  const c = new AbortController();
+  const t = setTimeout(() => c.abort(), ms);
+  return { signal: c.signal, done: () => clearTimeout(t) };
+};
+
+// Envoie l'email via l'API REST d'EmailJS. Renvoie true si EmailJS l'a accepté.
+const rdSendEmail = async (lead) => {
+  const message = [
+    "Nouvelle demande de devis rideaux",
+    "",
+    `Nom : ${lead.name}`,
+    `Téléphone : ${lead.phone}`,
+    `Type de projet : ${lead.type}`,
+    `Ville : ${lead.city}`,
+    "",
+    `Page : ${lead.page}`,
+    `Date : ${lead.date}`,
+  ].join("\n");
+  // Plusieurs noms pour chaque champ, pour que le modèle « Contact Us » les affiche quels que soient ses noms de variables.
+  const template_params = {
+    name: lead.name, from_name: lead.name, user_name: lead.name,
+    phone: lead.phone, phone_number: lead.phone, user_phone: lead.phone,
+    type: lead.type, project_type: lead.type,
+    city: lead.city, ville: lead.city,
+    title: "Devis rideaux sur mesure",
+    subject: `Devis rideaux · ${lead.name} · ${lead.city}`,
+    to_name: "Ouaddi Living",
+    message,
+    page: lead.page,
+    time: lead.date,
+  };
+  const t = rdWithTimeout(10000);
+  try {
+    const res = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        service_id: RD_EMAILJS.serviceId,
+        template_id: RD_EMAILJS.templateId,
+        user_id: RD_EMAILJS.publicKey,
+        template_params,
+      }),
+      signal: t.signal,
+    });
+    return res.ok;
+  } catch (_) {
+    return false;
+  } finally {
+    t.done();
+  }
+};
+
+// Envoie la demande au CRM (JSON). Sans effet tant que RD_CRM.endpoint est vide.
+const rdSendCrm = async (lead) => {
+  if (!RD_CRM.endpoint) return false;
+  const t = rdWithTimeout(10000);
+  try {
+    const res = await fetch(RD_CRM.endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ source: "site-rideaux-sur-mesure", ...lead }),
+      signal: t.signal,
+    });
+    return res.ok;
+  } catch (_) {
+    return false;
+  } finally {
+    t.done();
+  }
+};
+
 const rdTrack = (name, params = {}) => {
   if (typeof window.gtag === "function") window.gtag("event", name, params);
 };
@@ -1097,9 +1182,11 @@ function RdQuoteFloat() {
 /* ─── Devis (motif Contact de l'accueil) → merci → WhatsApp ───────────── */
 
 function RdDevis() {
-  const empty = { name: "", phone: "", type: "", city: "" };
+  const empty = { name: "", phone: "", type: "", city: "", website: "" };
   const [form, setForm] = React.useState(empty);
   const [sent, setSent] = React.useState(false);
+  const [sending, setSending] = React.useState(false);
+  const [emailOk, setEmailOk] = React.useState(false);
   const [touched, setTouched] = React.useState(false);
   const thanksRef = React.useRef(null);
 
@@ -1120,17 +1207,33 @@ function RdDevis() {
   ].join("\n");
   const waUrl = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(waText)}`;
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     setTouched(true);
-    if (!valid) return;
+    if (!valid || sending) return;
 
-    // Envoi réussi : événements à brancher sur la conversion Google Ads.
-    rdTrack("generate_lead", { form: "devis_rideaux", project_type: form.type, city: form.city });
-    rdPush("devis_rideaux_envoye", { project_type: form.type, city: form.city });
+    // Champ piège : rempli seulement par les robots. On affiche le merci sans rien envoyer.
+    if (form.website) { setEmailOk(true); setSent(true); return; }
+
+    setSending(true);
+    const lead = {
+      name: form.name.trim(),
+      phone: form.phone.trim(),
+      type: form.type,
+      city: form.city,
+      page: window.location.href.split("#")[0],
+      date: new Date().toLocaleString("fr-MA", { timeZone: "Africa/Casablanca" }),
+    };
+    const [mailed] = await Promise.all([rdSendEmail(lead), rdSendCrm(lead)]);
+    setSending(false);
+
+    // Demande envoyée : événements à brancher sur la conversion Google Ads.
+    rdTrack("generate_lead", { form: "devis_rideaux", project_type: form.type, city: form.city, email_sent: mailed });
+    rdPush("devis_rideaux_envoye", { project_type: form.type, city: form.city, email_sent: mailed });
     if (RD_ADS.conversionSendTo) rdTrack("conversion", { send_to: RD_ADS.conversionSendTo });
     try { window.history.replaceState(null, "", "#devis-merci"); } catch (_) {}
 
+    setEmailOk(mailed);
     setSent(true);
   };
 
@@ -1170,24 +1273,31 @@ function RdDevis() {
 
         <div className="rd-devis-panel mt-12 md:mt-16 max-w-2xl mx-auto px-6 py-9 md:px-12 md:py-12">
           {sent ? (
-            <div id="devis-merci" ref={thanksRef} className="text-center py-12" data-devis-status="envoye">
+            <div id="devis-merci" ref={thanksRef} className="text-center py-12" data-devis-status={emailOk ? "envoye" : "whatsapp"}>
               <div className="mx-auto w-14 h-14 rounded-full border border-bronze text-bronze flex items-center justify-center mb-6">
                 <IconCheck size={22} stroke={1.8} />
               </div>
               <h3 className="font-serif text-bone text-[34px] leading-tight">
                 Merci, <span className="italic text-bronze">{form.name.trim().split(" ")[0]}</span>.
               </h3>
-              <p className="mt-4 text-mist text-[15.5px] leading-[1.7] max-w-md mx-auto">
-                Votre demande est prête. Envoyez-la-nous sur WhatsApp en un clic pour recevoir votre devis.
-              </p>
+              {emailOk ? (
+                <p className="mt-4 text-mist text-[15.5px] leading-[1.7] max-w-md mx-auto">
+                  Votre demande est bien reçue. Notre équipe vous rappelle très vite pour préparer votre devis.
+                  Pour aller plus vite, vous pouvez aussi nous écrire sur WhatsApp.
+                </p>
+              ) : (
+                <p className="mt-4 text-mist text-[15.5px] leading-[1.7] max-w-md mx-auto">
+                  Votre demande est prête. Envoyez-la-nous sur WhatsApp en un clic pour recevoir votre devis.
+                </p>
+              )}
               <div className="mt-9 flex justify-center">
-                <BronzeButton href={waUrl} onClick={() => rdTrack("whatsapp_click", { location: "devis_merci" })} className="justify-center">
+                <BronzeButton href={waUrl} onClick={() => rdTrack("whatsapp_click", { location: "devis_merci", email_sent: emailOk })} className="justify-center">
                   <IconWhatsApp size={16} stroke={1.8} />
-                  Envoyer ma demande sur WhatsApp
+                  {emailOk ? "Échanger sur WhatsApp" : "Envoyer ma demande sur WhatsApp"}
                 </BronzeButton>
               </div>
               <button
-                onClick={() => { setSent(false); setForm(empty); setTouched(false); }}
+                onClick={() => { setSent(false); setEmailOk(false); setForm(empty); setTouched(false); }}
                 className="mt-10 text-bronze border-b border-bronze/40 hover:border-bronze pb-1 text-[12px] tracking-[0.22em] uppercase"
               >
                 Modifier ma demande
@@ -1195,6 +1305,10 @@ function RdDevis() {
             </div>
           ) : (
             <form onSubmit={submit} noValidate className="space-y-8">
+              <div className="absolute -left-[9999px] w-px h-px overflow-hidden" aria-hidden="true">
+                <label htmlFor="rd-website">Site web</label>
+                <input id="rd-website" name="website" tabIndex={-1} autoComplete="off" value={form.website} onChange={update("website")} />
+              </div>
               <div>
                 <label className="oll-label" htmlFor="rd-name">Nom complet</label>
                 <input id="rd-name" className="oll-input" autoComplete="name" value={form.name} onChange={update("name")} placeholder="Votre nom" />
@@ -1221,9 +1335,9 @@ function RdDevis() {
               </div>
 
               <div className="pt-4 flex flex-col items-center gap-4">
-                <BronzeButton type="submit" className="w-full md:w-auto justify-center">
-                  Recevoir mon devis
-                  <IconArrowRight size={16} stroke={1.8} />
+                <BronzeButton type="submit" className={`w-full md:w-auto justify-center ${sending ? "opacity-70 pointer-events-none" : ""}`}>
+                  {sending ? "Envoi en cours…" : "Recevoir mon devis"}
+                  {!sending && <IconArrowRight size={16} stroke={1.8} />}
                 </BronzeButton>
                 {touched && !valid && (
                   <span className="text-bone/80 text-[12.5px] text-center">Merci d'indiquer votre nom, un numéro valide, le type de projet et la ville.</span>
