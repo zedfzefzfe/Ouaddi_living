@@ -699,3 +699,42 @@ body.no-scroll { overflow: hidden; }
   max-width: 100vw;
   box-sizing: border-box;
 }
+
+/* ─── Page rideaux : carrousel à glisser + visionneuse ─────────────── */
+/* Le défilement est piloté en JS (auto + glisser au doigt/souris/trackpad) */
+.rd-car-track { animation: none !important; }
+.rd-car-wrap {
+  touch-action: pan-y;          /* le geste vertical fait défiler la page, l'horizontal le carrousel */
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.rd-car-wrap.is-dragging { cursor: grabbing; }
+.rd-car-card {
+  padding: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  -webkit-user-drag: none;
+}
+.rd-car-card img { pointer-events: none; }
+.rd-car-card:focus-visible { outline: 2px solid #B8935A; outline-offset: 3px; }
+
+.rd-lb { touch-action: pan-y; }
+.rd-lb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 9999px;
+  color: rgba(239, 232, 220, 0.8);
+  background: rgba(8, 8, 8, 0.35);
+  border: 1px solid rgba(239, 232, 220, 0.15);
+  transition: color 300ms ease, background 300ms ease, border-color 300ms ease;
+  z-index: 2;
+}
+.rd-lb-btn:hover { color: #EFE8DC; background: rgba(184, 147, 90, 0.25); border-color: rgba(184, 147, 90, 0.5); }
+.rd-lb-btn:focus-visible { outline: 2px solid #B8935A; outline-offset: 2px; }
