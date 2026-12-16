@@ -12,7 +12,7 @@ const RD_W = {
   "voilage-baie-vitree": 736, "salon-led-rideaux": 960, "voilage-salon-chaleureux": 900,
   "salon-voilage-clair": 1000, "rideaux-baie-terrasse": 1200, "voilage-wave-mur": 736,
   "chambre-rideaux-occultants": 736, "salle-a-manger-corniche-led": 1080, "voilage-blanc-wave": 683,
-  "nuancier-voilages": 736, "voilages-naturels": 736,
+  "nuancier-voilages": 736, "voilages-naturels": 736, "salon-voilages-wave-led": 900,
 };
 const RD_IMG = (name) => `uploads/rideaux/${name}.webp`;
 const RD_IMG_SET = (name) => `uploads/rideaux/${name}-sm.webp 640w, uploads/rideaux/${name}.webp ${RD_W[name] || 1200}w`;
@@ -43,7 +43,7 @@ const RD_CAROUSEL = [
 
 // Types détaillés
 const RD_TYPES = [
-  { n: "01", title: "Voilages", img: "voilage-blanc-wave",
+  { n: "01", title: "Voilages", img: "salon-voilages-wave-led",
     text: "Des tissus légers qui filtrent le jour sans l'éteindre. Ils apportent intimité et douceur à la pièce." },
   { n: "02", title: "Rideaux occultants", img: "chambre-rideaux-occultants",
     text: "Des tissus plus denses pour couper la lumière, idéals pour les chambres et les grandes baies." },
@@ -666,7 +666,7 @@ function RdVideo() {
 
   const videoCol = (
     <div className="colsig-video-col">
-      <div className="colsig-video-wrap">
+      <div className="colsig-video-wrap rd-colsig-vertical">
         <div className="colsig-video-zoom">
           <video
             ref={videoRef}
@@ -675,10 +675,10 @@ function RdVideo() {
             loop
             playsInline
             preload="none"
-            poster="uploads/rideaux/rideaux-salon-poster.jpg"
-            aria-label="Double rideaux dans un salon"
+            poster="uploads/rideaux/voilages-wave-lumiere-poster.jpg"
+            aria-label="Voilages à plis wave qui filtrent la lumière du jour"
           >
-            <source src="uploads/rideaux/rideaux-salon.mp4" type="video/mp4" />
+            <source src="uploads/rideaux/voilages-wave-lumiere.mp4" type="video/mp4" />
           </video>
         </div>
         <div className="colsig-video-overlay" />
@@ -687,7 +687,7 @@ function RdVideo() {
           <span>En mouvement</span>
         </div>
       </div>
-      <p className="colsig-caption">— Réalisation Ouaddi · Salon</p>
+      <p className="colsig-caption">— Réalisation Ouaddi · Voilages wave</p>
     </div>
   );
 
@@ -951,8 +951,8 @@ function RdTissus() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
           {/* Vidéo du tissu en mouvement */}
-          <Reveal className="lg:col-span-5">
-            <div className="relative overflow-hidden h-full min-h-[340px] lg:min-h-[560px]" style={{ border: "1px solid rgba(139,115,85,0.2)", background: "#D9D0C4" }}>
+          <Reveal className="lg:col-span-5 flex justify-center lg:justify-start">
+            <div className="rd-vertical-video relative overflow-hidden" style={{ aspectRatio: "9 / 16", border: "1px solid rgba(139,115,85,0.2)", background: "#D9D0C4" }}>
               <video
                 ref={videoRef}
                 className="absolute inset-0 w-full h-full object-cover"

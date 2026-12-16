@@ -746,3 +746,20 @@ body.no-scroll { overflow: hidden; }
 @media (min-width: 768px) {
   .rd-intro-video { width: min(100%, calc(min(80vh, 760px) * 9 / 16)); }
 }
+
+/* Rideaux : vidéos verticales affichées entières, dans leur format d'origine (9:16) */
+.rd-vertical-video { width: min(100%, 420px); }
+@media (min-width: 1024px) {
+  .rd-vertical-video { width: min(100%, calc(min(80vh, 760px) * 9 / 16)); }
+}
+.colsig-video-wrap.rd-colsig-vertical {
+  aspect-ratio: 9 / 16;
+  max-height: none;
+  width: min(100%, 420px);
+  margin-left: auto;
+  margin-right: auto;
+}
+@media (min-width: 1024px) {
+  .colsig-video-wrap.rd-colsig-vertical { width: min(100%, calc(min(80vh, 760px) * 9 / 16)); }
+}
+.rd-colsig-vertical + .colsig-caption { text-align: center; }
