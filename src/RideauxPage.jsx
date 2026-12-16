@@ -127,7 +127,7 @@ const rdReduced = () => window.matchMedia && window.matchMedia("(prefers-reduced
 
 function RdHero() {
   return (
-    <section id="accueil" data-screen-label="hero" className="relative h-screen min-h-[640px] w-full overflow-hidden">
+    <section id="accueil" data-screen-label="hero" className="relative min-h-screen w-full overflow-hidden flex flex-col">
       <div className="absolute inset-0 bg-ink">
         <img
           src={RD_IMG(RD_HERO.name)}
@@ -143,26 +143,24 @@ function RdHero() {
         <div className="absolute inset-0 noise" />
       </div>
 
-      <div className="relative z-10 h-full">
-        <div className="mx-auto max-w-container px-6 md:px-10 h-full flex flex-col">
-          {M && (
-            <M.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1.0, delay: 0.35, ease: [0.2, 0.7, 0.2, 1] }}
-              className="pt-40 md:pt-44"
-            >
-              <span className="kicker text-bone/80">
-                <span className="inline-block w-8 h-px bg-bronze align-middle mr-4 -translate-y-[2px]" />
-                Rideaux de luxe · Casablanca & Rabat
-              </span>
-            </M.div>
-          )}
-
-          <div className="flex-1 flex items-end pb-12 md:pb-28">
+      <div className="relative z-10 flex-1 flex flex-col">
+        <div className="mx-auto max-w-container w-full px-6 md:px-10 flex-1 flex flex-col">
+          {/* Le texte du hero démarre sous l'en-tête fixe : la mention reste collée au titre, jamais au logo */}
+          <div className="flex-1 flex items-end pt-32 md:pt-40 pb-12 md:pb-28">
             <div className="max-w-[1100px]">
               {M && (
                 <>
+                  <M.div
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 1.0, delay: 0.35, ease: [0.2, 0.7, 0.2, 1] }}
+                    className="mb-6 md:mb-8"
+                  >
+                    <span className="kicker text-bone/80">
+                      <span className="inline-block w-8 h-px bg-bronze align-middle mr-4 -translate-y-[2px]" />
+                      Rideaux de luxe · Casablanca & Rabat
+                    </span>
+                  </M.div>
                   <M.h1
                     initial={{ opacity: 0, y: 24 }}
                     animate={{ opacity: 1, y: 0 }}
