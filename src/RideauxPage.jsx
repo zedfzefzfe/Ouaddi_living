@@ -21,7 +21,7 @@ const RD_NAV = [
   { label: "Accueil",       href: "./" },
   { label: "Nos rideaux",   href: "#rideaux" },
   { label: "Tissus",        href: "#tissus" },
-  { label: "Inspirations",  href: "#realisations" },
+  { label: "Réalisations",  href: "#realisations" },
   { label: "Questions",     href: "#questions" },
   { label: "Devis",         href: "#devis" },
 ];
@@ -56,8 +56,7 @@ const RD_TYPES = [
     text: "Des ondulations souples et régulières sur tout le rail, jusqu'à 270 cm de hauteur standard." },
 ];
 
-// Galerie « Inspirations » — légendes neutres (ne pas présenter comme des chantiers Ouaddi
-// tant que ce n'est pas confirmé).
+// Galerie « Nos réalisations » : photos de chantiers Ouaddi (confirmé par Houda le 16/12).
 const RD_FOLIO = [
   { id: "salle-a-manger-corniche-led", title: "Salle à manger",       tag: "Voilages · corniche lumineuse", span: "portrait" },
   { id: "salon-led-rideaux",           title: "Salon",                tag: "Rideaux · éclairage LED",       span: "landscape" },
@@ -531,7 +530,7 @@ function RdRealisations() {
     <Section id="realisations" className="bg-ink">
       <div className="grid grid-cols-12 gap-y-6 md:gap-8 items-end mb-14 md:mb-20">
         <div className="col-span-12 md:col-span-8">
-          <Reveal><Kicker>Inspirations</Kicker></Reveal>
+          <Reveal><Kicker>Nos réalisations</Kicker></Reveal>
           <Reveal delay={0.08}>
             <h2 className="display text-bone mt-5" style={{ fontSize: "clamp(2.25rem, 4.4vw, 3.75rem)" }}>
               Des rideaux pour <span className="italic text-bronze">chaque pièce.</span>
@@ -540,7 +539,7 @@ function RdRealisations() {
         </div>
         <Reveal delay={0.15} className="col-span-12 md:col-span-4">
           <p className="text-mist text-[15.5px] leading-[1.7]">
-            Voilages, rideaux occultants et plis wave : quelques ambiances pour imaginer les vôtres.
+            Voilages, rideaux occultants et plis wave : quelques rideaux que nous avons confectionnés et posés chez nos clients.
           </p>
         </Reveal>
       </div>
@@ -553,7 +552,7 @@ function RdRealisations() {
             className={`folio-tile relative overflow-hidden bg-charcoal cursor-pointer ${p.span === "portrait" ? "row-span-2" : "row-span-1"}`}
           >
             <button onClick={() => setActiveIdx(i)} className="absolute inset-0 w-full h-full text-left" aria-label={`Voir ${p.title}`}>
-              <img src={RD_IMG(p.id)} srcSet={RD_IMG_SET(p.id)} sizes="(max-width: 768px) 50vw, 25vw" alt={`${p.tag} — ${p.title}`} loading="lazy" className="folio-img w-full h-full object-cover" />
+              <img src={RD_IMG(p.id)} srcSet={RD_IMG_SET(p.id)} sizes="(max-width: 768px) 50vw, 25vw" alt={`${p.tag} — ${p.title}, réalisation Ouaddi Living`} loading="lazy" className="folio-img w-full h-full object-cover" />
               <div className="folio-overlay absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/20 to-transparent" />
               <div className="folio-overlay absolute inset-0 p-5 md:p-6 flex flex-col justify-end">
                 <span className="kicker text-bronze">{p.tag}</span>
@@ -579,7 +578,7 @@ function RdRealisations() {
                 className="relative flex flex-col items-center"
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}
               >
-                <img src={RD_IMG(items[activeIdx].id)} alt={items[activeIdx].title} style={{ maxHeight: "82vh", maxWidth: "90vw", objectFit: "contain", display: "block" }} />
+                <img src={RD_IMG(items[activeIdx].id)} alt={`${items[activeIdx].tag} — ${items[activeIdx].title}, réalisation Ouaddi Living`} style={{ maxHeight: "82vh", maxWidth: "90vw", objectFit: "contain", display: "block" }} />
                 <p className="mt-4 kicker text-bronze">{items[activeIdx].tag}</p>
                 <p className="mt-1 font-serif text-bone text-[24px]">{items[activeIdx].title}</p>
               </M.div>
