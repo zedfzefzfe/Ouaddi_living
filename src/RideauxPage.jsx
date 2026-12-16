@@ -164,7 +164,7 @@ function RdHero() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1.0, delay: 0.35, ease: [0.2, 0.7, 0.2, 1] }}
-              className="pt-28 md:pt-32"
+              className="pt-40 md:pt-44"
             >
               <span className="kicker text-bone/80">
                 <span className="inline-block w-8 h-px bg-bronze align-middle mr-4 -translate-y-[2px]" />
@@ -247,6 +247,58 @@ function RdHero() {
 
 /* ─── Intro (motif Intro de l'accueil) ────────────────────────────────── */
 
+// Vidéo verticale de la section d'introduction, affichée entière dans son format d'origine (9:16)
+const RD_INTRO_VIDEO = {
+  src: "uploads/rideaux/voilages-grande-hauteur-salle-a-manger.mp4",
+  poster: "uploads/rideaux/voilages-grande-hauteur-salle-a-manger-poster.jpg",
+};
+
+function RdIntroVideo() {
+  const ref = React.useRef(null);
+  React.useEffect(() => {
+    const v = ref.current;
+    if (!v || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !rdReduced()) v.play().catch(() => {});
+      else v.pause();
+    }, { threshold: 0.3 });
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+
+  const box = (
+    <div
+      className="rd-intro-video relative overflow-hidden border border-bronze/25 bg-ink"
+      style={{ aspectRatio: "9 / 16" }}
+    >
+      <video
+        ref={ref}
+        className="absolute inset-0 w-full h-full object-cover"
+        muted
+        loop
+        playsInline
+        preload="none"
+        poster={RD_INTRO_VIDEO.poster}
+        aria-label="Voilages à plis wave en double hauteur autour d'une salle à manger"
+      >
+        <source src={RD_INTRO_VIDEO.src} type="video/mp4" />
+      </video>
+    </div>
+  );
+  if (!M) return box;
+  return (
+    <M.div
+      className="w-full flex justify-center md:justify-end"
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 1.0, delay: 0.2, ease: [0.2, 0.7, 0.2, 1] }}
+    >
+      {box}
+    </M.div>
+  );
+}
+
 function RdIntro() {
   return (
     <section
@@ -294,13 +346,9 @@ function RdIntro() {
             </IntroLeftReveal>
           </div>
 
-          <div className="hidden md:block md:col-span-7">
-            <IntroTile src={RD_IMG("chambre-voilage-occultant")} alt="Voilage et rideau occultant dans une chambre" vh="75vh" mt="0" ty={0} delay={0.2} />
+          <div className="col-span-12 md:col-span-7 mt-10 md:mt-0 flex justify-center md:justify-end">
+            <RdIntroVideo />
           </div>
-        </div>
-
-        <div className="md:hidden mt-8 aspect-[3/4] overflow-hidden border border-bronze/25">
-          <SmoothImg src={RD_IMG("chambre-voilage-occultant")} alt="Voilage et rideau occultant dans une chambre" />
         </div>
       </div>
     </section>
@@ -308,32 +356,115 @@ function RdIntro() {
 }
 
 /* ─── Carrousel en mouvement (motif Collections de l'accueil) ─────────── */
+// Défile tout seul, se glisse au doigt ou à la souris (et au trackpad),
+// et chaque photo s'ouvre en grand dans une visionneuse.
 
 function RdCarousel() {
+  const wrapRef = React.useRef(null);
   const trackRef = React.useRef(null);
+  const [lbIdx, setLbIdx] = React.useState(null);
+  const lbOpen = React.useRef(false);
+  lbOpen.current = lbIdx !== null;
+  const st = React.useRef({ x: 0, half: 0, hover: false, drag: null, vel: 0, idleUntil: 0, moved: false });
 
   React.useEffect(() => {
-    const track = trackRef.current;
-    if (!track) return;
-    const injectKeyframe = () => {
-      const halfWidth = track.scrollWidth / 2;
-      let styleEl = document.getElementById("coll-carousel-kf");
-      if (!styleEl) {
-        styleEl = document.createElement("style");
-        styleEl.id = "coll-carousel-kf";
-        document.head.appendChild(styleEl);
+    const wrap = wrapRef.current, track = trackRef.current;
+    if (!wrap || !track) return;
+    const s = st.current;
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const measure = () => { s.half = track.scrollWidth / 2; };
+    const wrapX = () => { if (s.half > 0) { s.x = ((s.x % s.half) + s.half) % s.half; } };
+    const paint = () => { track.style.transform = `translate3d(${-s.x}px,0,0)`; };
+    measure();
+
+    let raf, last = performance.now();
+    const tick = () => {
+      const now = performance.now();
+      const dt = Math.min(now - last, 64) / 1000; last = now;
+      if (!s.drag) {
+        if (Math.abs(s.vel) > 5) {            // élan après un glissé
+          s.x += s.vel * dt; s.vel *= Math.pow(0.04, dt);
+        } else {
+          s.vel = 0;
+          const auto = !reduce && !s.hover && !lbOpen.current && now > s.idleUntil;
+          if (auto && s.half) s.x += (s.half / 60) * dt; // même vitesse que l'accueil (60 s par tour)
+        }
       }
-      styleEl.textContent = `@keyframes scroll-carousel { from { transform: translateX(0); } to { transform: translateX(-${halfWidth}px); } }`;
+      wrapX(); paint();
+      raf = requestAnimationFrame(tick);
     };
-    const raf = requestAnimationFrame(injectKeyframe);
-    window.addEventListener("resize", injectKeyframe, { passive: true });
-    window.addEventListener("load", injectKeyframe);
+    raf = requestAnimationFrame(tick);
+
+    const onDown = (e) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      s.drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, start: s.x, lastX: e.clientX, lastT: performance.now(), on: false };
+      s.vel = 0; s.moved = false;
+    };
+    const onMove = (e) => {
+      const d = s.drag; if (!d || d.id !== e.pointerId) return;
+      const dx = e.clientX - d.x0, dy = e.clientY - d.y0;
+      if (!d.on) {
+        if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(dy)) {
+          if (Math.abs(dy) > 10) s.drag = null; // geste vertical : on laisse la page défiler
+          return;
+        }
+        d.on = true; s.moved = true;
+        try { wrap.setPointerCapture(e.pointerId); } catch (_) {}
+        wrap.classList.add("is-dragging");
+      }
+      const now = performance.now();
+      const v = -(e.clientX - d.lastX) / Math.max((now - d.lastT) / 1000, 0.001);
+      s.vel = s.vel * 0.6 + v * 0.4;
+      d.lastX = e.clientX; d.lastT = now;
+      s.x = d.start - dx;
+    };
+    const onUp = (e) => {
+      const d = s.drag; if (!d || d.id !== e.pointerId) return;
+      if (!d.on) s.vel = 0;
+      s.vel = Math.max(-3000, Math.min(3000, s.vel));
+      s.drag = null; s.idleUntil = performance.now() + 2500;
+      wrap.classList.remove("is-dragging");
+    };
+    const onWheel = (e) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; // défilement vertical : rien à faire
+      e.preventDefault();
+      s.x += e.deltaX; s.vel = 0; s.idleUntil = performance.now() + 2500;
+    };
+    const onClickCapture = (e) => { if (s.moved) { e.preventDefault(); e.stopPropagation(); s.moved = false; } };
+    const onEnter = (e) => { if (e.pointerType === "mouse") s.hover = true; };
+    const onLeave = () => { s.hover = false; };
+
+    wrap.addEventListener("pointerdown", onDown);
+    wrap.addEventListener("pointermove", onMove);
+    wrap.addEventListener("pointerup", onUp);
+    wrap.addEventListener("pointercancel", onUp);
+    wrap.addEventListener("wheel", onWheel, { passive: false });
+    wrap.addEventListener("click", onClickCapture, true);
+    wrap.addEventListener("pointerenter", onEnter);
+    wrap.addEventListener("pointerleave", onLeave);
+    window.addEventListener("resize", measure, { passive: true });
+    window.addEventListener("load", measure);
     return () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener("resize", injectKeyframe);
-      window.removeEventListener("load", injectKeyframe);
+      wrap.removeEventListener("pointerdown", onDown);
+      wrap.removeEventListener("pointermove", onMove);
+      wrap.removeEventListener("pointerup", onUp);
+      wrap.removeEventListener("pointercancel", onUp);
+      wrap.removeEventListener("wheel", onWheel);
+      wrap.removeEventListener("click", onClickCapture, true);
+      wrap.removeEventListener("pointerenter", onEnter);
+      wrap.removeEventListener("pointerleave", onLeave);
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("load", measure);
     };
   }, []);
+
+  // Une carte qui reçoit le focus clavier se place dans la zone visible
+  const onCardFocus = (i) => {
+    const s = st.current, card = trackRef.current && trackRef.current.children[i];
+    if (!card) return;
+    s.x = card.offsetLeft - 24; s.vel = 0; s.idleUntil = performance.now() + 4000;
+  };
 
   const allCards = [...RD_CAROUSEL, ...RD_CAROUSEL];
 
@@ -346,27 +477,147 @@ function RdCarousel() {
         </h2>
       </div>
 
-      <div className="collections-carousel-wrapper">
-        <div ref={trackRef} className="collections-carousel-track">
-          {allCards.map((card, i) => (
-            <a key={card.id + "-" + i} href="#types" className="coll-car-card" aria-label={card.title} tabIndex={i >= RD_CAROUSEL.length ? -1 : undefined}>
-              <img src={RD_IMG(card.img)} srcSet={RD_IMG_SET(card.img)} sizes="(max-width: 767px) 88vw, 34vw" alt={card.title} loading="lazy" />
-              <div className="coll-car-overlay" />
-              <div className="coll-car-tint" />
-              <div className="coll-car-info">
-                <span className="coll-car-title">{card.title}</span>
-                <span className="coll-car-desc">{card.desc}</span>
-              </div>
-            </a>
-          ))}
+      <div ref={wrapRef} className="collections-carousel-wrapper rd-car-wrap">
+        <div ref={trackRef} className="collections-carousel-track rd-car-track">
+          {allCards.map((card, i) => {
+            const idx = i % RD_CAROUSEL.length;
+            const dup = i >= RD_CAROUSEL.length;
+            return (
+              <button
+                key={card.id + "-" + i}
+                type="button"
+                className="coll-car-card rd-car-card"
+                aria-label={`Agrandir la photo : ${card.title}`}
+                aria-hidden={dup ? "true" : undefined}
+                tabIndex={dup ? -1 : 0}
+                onClick={() => setLbIdx(idx)}
+                onFocus={() => !dup && onCardFocus(i)}
+              >
+                <img src={RD_IMG(card.img)} srcSet={RD_IMG_SET(card.img)} sizes="(max-width: 767px) 88vw, 34vw" alt={card.title} loading="lazy" draggable="false" />
+                <div className="coll-car-overlay" />
+                <div className="coll-car-tint" />
+                <div className="coll-car-info">
+                  <span className="coll-car-title">{card.title}</span>
+                  <span className="coll-car-desc">{card.desc}</span>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
 
       <p className="collections-hint">
-        <span>Survolez pour explorer · Glissez pour parcourir</span>
+        <span>Glissez pour parcourir · Touchez une photo pour l'agrandir</span>
       </p>
+
+      <RdLightbox
+        items={RD_CAROUSEL}
+        index={lbIdx}
+        setIndex={setLbIdx}
+        src={(c) => RD_IMG(c.img)}
+        alt={(c) => `${c.title} — ${c.desc}, réalisation Ouaddi Living`}
+        title={(c) => c.title}
+        sub={(c) => c.desc}
+      />
     </section>
   );
+}
+
+/* ─── Visionneuse plein écran (précédent / suivant, glisser, clavier) ─── */
+
+function RdLightbox({ items, index, setIndex, src, alt, title, sub }) {
+  const open = index !== null;
+  const n = items.length;
+  const closeRef = React.useRef(null);
+  const backFocus = React.useRef(null);
+  const swipe = React.useRef(null);
+  const swiped = React.useRef(false);
+  const [dir, setDir] = React.useState(0);
+
+  const go = (d) => { setDir(d); setIndex((i) => (i + d + n) % n); };
+  const close = () => setIndex(null);
+
+  React.useEffect(() => {
+    if (!open) return;
+    backFocus.current = document.activeElement;
+    document.body.classList.add("no-scroll");
+    const t = setTimeout(() => closeRef.current && closeRef.current.focus(), 30);
+    const onKey = (e) => {
+      if (e.key === "Escape") close();
+      else if (e.key === "ArrowLeft") go(-1);
+      else if (e.key === "ArrowRight") go(1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("keydown", onKey);
+      document.body.classList.remove("no-scroll");
+      const el = backFocus.current;
+      if (el && el.focus) el.focus({ preventScroll: true });
+    };
+  }, [open]);
+
+  // Précharge les photos voisines pour un passage sans attente
+  React.useEffect(() => {
+    if (!open) return;
+    [1, -1].forEach((d) => { const im = new window.Image(); im.src = src(items[(index + d + n) % n]); });
+  }, [index, open]);
+
+  const onDown = (e) => { swipe.current = { x: e.clientX, y: e.clientY }; swiped.current = false; };
+  const onUp = (e) => {
+    const s = swipe.current; swipe.current = null;
+    if (!s) return;
+    const dx = e.clientX - s.x, dy = e.clientY - s.y;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) { swiped.current = true; go(dx < 0 ? 1 : -1); }
+  };
+
+  const item = open ? items[index] : null;
+  const arrow = (d) => (
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={d} />
+    </svg>
+  );
+
+  const body = open && (
+    <M.div
+      key="rd-lb"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${title(item)}, photo ${index + 1} sur ${n}`}
+      className="fixed inset-0 z-[60] flex items-center justify-center lightbox-backdrop rd-lb"
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}
+      onClick={() => { if (swiped.current) { swiped.current = false; return; } close(); }}
+      onPointerDown={onDown}
+      onPointerCancel={() => { swipe.current = null; }}
+      onPointerUp={onUp}
+    >
+      <M.figure
+        key={index}
+        onClick={(e) => e.stopPropagation()}
+        className="relative flex flex-col items-center m-0 px-4"
+        initial={{ opacity: 0, x: dir * 40 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3, ease: [0.2, 0.7, 0.2, 1] }}
+      >
+        <img
+          src={src(item)}
+          alt={alt(item)}
+          draggable="false"
+          className="select-none"
+          style={{ maxHeight: "78vh", maxWidth: "min(92vw, 1100px)", objectFit: "contain", display: "block" }}
+        />
+        <figcaption className="mt-4 text-center">
+          <span className="block font-serif text-bone text-[24px] leading-tight">{title(item)}</span>
+          {sub && <span className="block mt-1 kicker text-bronze">{sub(item)}</span>}
+          <span className="block mt-2 text-[11px] tracking-[0.2em] text-bone/55">{index + 1} / {n}</span>
+        </figcaption>
+      </M.figure>
+
+      <button ref={closeRef} type="button" onClick={(e) => { e.stopPropagation(); close(); }} className="rd-lb-btn absolute top-4 right-4" aria-label="Fermer"><IconX size={22} /></button>
+      <button type="button" onClick={(e) => { e.stopPropagation(); go(-1); }} className="rd-lb-btn absolute left-2 md:left-8 top-1/2 -translate-y-1/2" aria-label="Photo précédente">{arrow("M15 18l-6-6 6-6")}</button>
+      <button type="button" onClick={(e) => { e.stopPropagation(); go(1); }} className="rd-lb-btn absolute right-2 md:right-8 top-1/2 -translate-y-1/2" aria-label="Photo suivante">{arrow("M9 18l6-6-6-6")}</button>
+    </M.div>
+  );
+
+  return AP ? <AP>{body}</AP> : body || null;
 }
 
 /* ─── Types de rideaux (motif Réalisations : Kicker + display) ────────── */
