@@ -26,11 +26,8 @@ const RD_NAV = [
   { label: "Questions",     href: "#questions" },
 ];
 
-const RD_HERO = [
-  { name: "salle-a-manger-corniche-led", alt: "Voilages à plis wave sous une corniche éclairée, autour d'une salle à manger" },
-  { name: "rideaux-baie-terrasse",       alt: "Rideaux à plis wave devant une baie vitrée donnant sur une terrasse" },
-  { name: "salon-voilage-clair",         alt: "Voilage clair à plis wave derrière un canapé" },
-];
+// Photo de fond du hero : une seule image fixe (salle à manger, corniche éclairée)
+const RD_HERO = { name: "salle-a-manger-corniche-led", alt: "Voilages à plis wave sous une corniche éclairée, autour d'une salle à manger" };
 
 // Carrousel (motif « Collections » de la page d'accueil)
 const RD_CAROUSEL = [
@@ -129,29 +126,18 @@ const rdReduced = () => window.matchMedia && window.matchMedia("(prefers-reduced
 /* ─── Hero (motif Hero de l'accueil, avec fondu entre photos) ─────────── */
 
 function RdHero() {
-  const [i, setI] = React.useState(0);
-  React.useEffect(() => {
-    if (rdReduced()) return;
-    const t = setInterval(() => setI((v) => (v + 1) % RD_HERO.length), 7000);
-    return () => clearInterval(t);
-  }, []);
-
   return (
     <section id="accueil" data-screen-label="hero" className="relative h-screen min-h-[640px] w-full overflow-hidden">
       <div className="absolute inset-0 bg-ink">
-        {RD_HERO.map((h, k) => (
-          <div key={h.name} className={`rd-hero-slide ${k === i ? "is-active" : ""}`} aria-hidden={k !== i}>
-            <img
-              src={RD_IMG(h.name)}
-              srcSet={RD_IMG_SET(h.name)}
-              sizes="100vw"
-              alt={h.alt}
-              loading={k === 0 ? "eager" : "lazy"}
-              fetchpriority={k === 0 ? "high" : undefined}
-              className="w-full h-full object-cover"
-            />
-          </div>
-        ))}
+        <img
+          src={RD_IMG(RD_HERO.name)}
+          srcSet={RD_IMG_SET(RD_HERO.name)}
+          sizes="100vw"
+          alt={RD_HERO.alt}
+          loading="eager"
+          fetchpriority="high"
+          className="absolute inset-0 w-full h-full object-cover"
+        />
         <div className="absolute inset-0 bg-black/35" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/20 to-ink/40" />
         <div className="absolute inset-0 noise" />
@@ -229,17 +215,6 @@ function RdHero() {
           </div>
         </div>
 
-        {/* Points du diaporama */}
-        <div className="absolute bottom-8 right-6 md:right-10 flex gap-2">
-          {RD_HERO.map((_, k) => (
-            <button
-              key={k}
-              onClick={() => setI(k)}
-              aria-label={`Photo ${k + 1}`}
-              className={`h-[2px] transition-all duration-700 ${k === i ? "w-10 bg-bronze" : "w-5 bg-bone/30 hover:bg-bone/60"}`}
-            />
-          ))}
-        </div>
       </div>
     </section>
   );
