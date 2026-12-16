@@ -1,0 +1,805 @@
+// Page « Rideaux sur mesure » — landing de la campagne Google Search rideaux.
+// Construite avec le design de la page d'accueil : Nav, Footer, WhatsAppFloat réutilisés,
+// et les mêmes motifs de sections (Hero, Intro, carrousel Collections, Collection Signature,
+// Réalisations, Contact). Dépend de data.jsx, primitives.jsx, icons.jsx, Nav.jsx, Footer.jsx,
+// WhatsAppFloat.jsx (chargés avant ce fichier).
+
+/* ─── Données ─────────────────────────────────────────────────────────── */
+
+const RD_IMG = (name) => `uploads/rideaux/${name}.webp`;
+const RD_IMG_SET = (name) => `uploads/rideaux/${name}-sm.webp 800w, uploads/rideaux/${name}.webp 1600w`;
+
+const RD_NAV = [
+  { label: "Accueil",       href: "./" },
+  { label: "Nos rideaux",   href: "#rideaux" },
+  { label: "En mouvement",  href: "#en-mouvement" },
+  { label: "Réalisations",  href: "#realisations" },
+  { label: "Devis",         href: "#devis" },
+];
+
+const RD_HERO = [
+  { name: "ain-diab",     alt: "Voilages à plis wave autour d'un salon, résidence à Aïn Diab" },
+  { name: "voilage-dore", alt: "Voilage lumineux dans un salon aux tons chauds" },
+  { name: "grande-baie",  alt: "Voilages sur de grandes baies dans un espace de réception" },
+];
+
+// Carrousel (motif « Collections » de la page d'accueil)
+const RD_CAROUSEL = [
+  { id: "voilages",   title: "Voilages",            desc: "Lumière filtrée · Intimité",       img: "voilage-blanc" },
+  { id: "occultants", title: "Rideaux occultants",  desc: "Lumière maîtrisée · Calme",        img: "occultant-taupe" },
+  { id: "double",     title: "Double rideaux",      desc: "Voilage + rideau · Jour & nuit",   img: "double-rideaux" },
+  { id: "wave",       title: "Plis wave",           desc: "Ondulations régulières",           img: "ain-diab" },
+  { id: "hauteur",    title: "Grande hauteur",      desc: "Du plafond jusqu'au sol",          img: "double-hauteur" },
+  { id: "salon",      title: "Salons",              desc: "Voilage & rideaux assortis",       img: "salon-taupe" },
+  { id: "baies",      title: "Grandes baies",       desc: "Largeurs sur mesure",              img: "grande-baie" },
+  { id: "chaleur",    title: "Ambiances chaudes",   desc: "Tissus lumineux",                  img: "voilage-dore" },
+];
+
+// Types détaillés
+const RD_TYPES = [
+  { n: "01", title: "Voilages", img: "voilage-blanc",
+    text: "Des tissus légers qui filtrent le jour sans l'éteindre. Ils apportent intimité et douceur à la pièce." },
+  { n: "02", title: "Rideaux occultants", img: "occultant-taupe",
+    text: "Des tissus plus denses pour couper la lumière, idéals pour les chambres et les grandes baies." },
+  { n: "03", title: "Double rideaux", img: "double-rideaux",
+    text: "Un voilage associé à un rideau plus opaque : la lumière le jour, l'intimité le soir." },
+  { n: "04", title: "Plis wave", img: "ain-diab",
+    text: "Des ondulations souples et régulières sur tout le rail, jusqu'à 270 cm de hauteur standard." },
+];
+
+// Réalisations (motif masonry de la page d'accueil)
+const RD_FOLIO = [
+  { id: "ain-diab",          title: "Résidence Aïn Diab",    tag: "Voilages · plis wave",     span: "landscape" },
+  { id: "double-hauteur",    title: "Séjour double hauteur", tag: "Voilages grande hauteur",  span: "portrait" },
+  { id: "voilage-occultant", title: "Salon lumineux",        tag: "Voilage & rideaux",        span: "landscape" },
+  { id: "double-rideaux",    title: "Séjour contemporain",   tag: "Double rideaux",           span: "portrait" },
+  { id: "voilage-dore",      title: "Salon chaleureux",      tag: "Voilage",                  span: "landscape" },
+  { id: "occultant-taupe",   title: "Baie vitrée",           tag: "Rideaux occultants",       span: "portrait" },
+  { id: "grande-baie",       title: "Espace de réception",   tag: "Voilages grande largeur",  span: "landscape" },
+  { id: "voilage-blanc",     title: "Salon épuré",           tag: "Voilage blanc",            span: "portrait" },
+  { id: "salon-taupe",       title: "Salon familial",        tag: "Double rideaux",           span: "landscape" },
+  { id: "lumiere-filtree",   title: "Lumière filtrée",       tag: "Voilages",                 span: "landscape" },
+];
+
+const RD_PROJECTS = ["Villa", "Appartement", "Salon", "Autre"];
+const RD_CITIES = ["Casablanca", "Bouskoura", "Dar Bouazza", "Rabat"];
+
+// Suivi Google Ads : coller ici l'identifiant de conversion (ex. "AW-123456789/AbCdEfGh")
+// une fois l'action de conversion créée. Vide = aucun envoi de conversion.
+const RD_ADS = { conversionSendTo: "" };
+
+const rdTrack = (name, params = {}) => {
+  if (typeof window.gtag === "function") window.gtag("event", name, params);
+};
+const rdReduced = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const RD_WA_URL = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent("Bonjour Ouaddi Living, j'aimerais un devis pour des rideaux sur mesure.")}`;
+
+/* ─── Hero (motif Hero de l'accueil, avec fondu entre photos) ─────────── */
+
+function RdHero() {
+  const [i, setI] = React.useState(0);
+  React.useEffect(() => {
+    if (rdReduced()) return;
+    const t = setInterval(() => setI((v) => (v + 1) % RD_HERO.length), 7000);
+    return () => clearInterval(t);
+  }, []);
+
+  return (
+    <section id="accueil" data-screen-label="hero" className="relative h-screen min-h-[640px] w-full overflow-hidden">
+      <div className="absolute inset-0 bg-ink">
+        {RD_HERO.map((h, k) => (
+          <div key={h.name} className={`rd-hero-slide ${k === i ? "is-active" : ""}`} aria-hidden={k !== i}>
+            <img
+              src={RD_IMG(h.name)}
+              srcSet={RD_IMG_SET(h.name)}
+              sizes="100vw"
+              alt={h.alt}
+              loading={k === 0 ? "eager" : "lazy"}
+              fetchpriority={k === 0 ? "high" : undefined}
+              className="w-full h-full object-cover"
+            />
+          </div>
+        ))}
+        <div className="absolute inset-0 bg-black/35" />
+        <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/20 to-ink/40" />
+        <div className="absolute inset-0 noise" />
+      </div>
+
+      <div className="relative z-10 h-full">
+        <div className="mx-auto max-w-container px-6 md:px-10 h-full flex flex-col">
+          {M && (
+            <M.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1.0, delay: 0.35, ease: [0.2, 0.7, 0.2, 1] }}
+              className="pt-28 md:pt-32"
+            >
+              <span className="kicker text-bone/80">
+                <span className="inline-block w-8 h-px bg-bronze align-middle mr-4 -translate-y-[2px]" />
+                Rideaux sur mesure · Casablanca
+              </span>
+            </M.div>
+          )}
+
+          <div className="flex-1 flex items-end pb-12 md:pb-28">
+            <div className="max-w-[1100px]">
+              {M && (
+                <>
+                  <M.h1
+                    initial={{ opacity: 0, y: 24 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 1.1, delay: 0.55, ease: [0.2, 0.7, 0.2, 1] }}
+                    className="display text-bone"
+                    style={{ fontSize: "clamp(3.5rem, 9.5vw, 8rem)", letterSpacing: "-0.025em" }}
+                  >
+                    La lumière,
+                    <br />
+                    <span className="italic text-bronze">sur mesure.</span>
+                  </M.h1>
+
+                  <M.p
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 1.0, delay: 0.95, ease: [0.2, 0.7, 0.2, 1] }}
+                    className="mt-10 max-w-[38ch] text-bone/80 text-[17px] md:text-[18px] leading-[1.6]"
+                  >
+                    Voilages, rideaux occultants et double rideaux confectionnés pour vos fenêtres.
+                    <br className="hidden md:block" />
+                    <span className="block md:inline mt-2 md:mt-0 text-mist"> Tissu, confection et pose inclus.</span>
+                  </M.p>
+
+                  <M.div
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 1.0, delay: 1.15, ease: [0.2, 0.7, 0.2, 1] }}
+                    className="mt-12 flex flex-wrap items-center gap-5 md:gap-8"
+                  >
+                    <BronzeButton href="#devis">
+                      Demander mon devis
+                      <IconArrowRight size={16} stroke={1.8} />
+                    </BronzeButton>
+                    <GhostButton href="#rideaux">
+                      Découvrir nos rideaux
+                      <IconArrowRight className="arrow" size={16} stroke={1.6} />
+                    </GhostButton>
+                  </M.div>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Scroll indicator — identique à l'accueil */}
+        <div className="hidden md:flex md:flex-col absolute bottom-8 left-1/2 -translate-x-1/2 items-center gap-4 pointer-events-none">
+          <span className="kicker text-bone/60">Découvrir</span>
+          <div className="relative w-px h-16 overflow-hidden bg-bone/15">
+            <div className="scroll-line-inner absolute left-0 top-0 w-full h-8 bg-bronze" />
+          </div>
+        </div>
+
+        {/* Points du diaporama */}
+        <div className="absolute bottom-8 right-6 md:right-10 flex gap-2">
+          {RD_HERO.map((_, k) => (
+            <button
+              key={k}
+              onClick={() => setI(k)}
+              aria-label={`Photo ${k + 1}`}
+              className={`h-[2px] transition-all duration-700 ${k === i ? "w-10 bg-bronze" : "w-5 bg-bone/30 hover:bg-bone/60"}`}
+            />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ─── Intro (motif Intro de l'accueil) ────────────────────────────────── */
+
+function RdIntro() {
+  return (
+    <section
+      id="atelier-rideaux"
+      data-screen-label="intro"
+      className="relative py-20 md:py-32"
+      style={{ borderTop: "1px solid rgba(139,111,78,0.15)", borderBottom: "1px solid rgba(139,111,78,0.15)" }}
+    >
+      <div className="mx-auto max-w-container px-6 md:px-10">
+        <div className="grid grid-cols-12 gap-0 md:gap-14 lg:gap-20 items-start">
+          <div className="col-span-12 md:col-span-5">
+            <IntroLeftReveal delay={0.08}>
+              <h2 className="display" style={{ fontSize: "clamp(2.8rem, 5vw, 4.5rem)", lineHeight: 1.02, color: "#b09a83" }}>
+                Chaque fenêtre <span className="italic" style={{ color: "#8B6F4E" }}>mérite</span>
+                <br />
+                son tombé parfait.
+              </h2>
+            </IntroLeftReveal>
+
+            <IntroLeftReveal delay={0.16} className="mt-9 space-y-6 max-w-[52ch] text-[16.5px] leading-[1.75]">
+              <p style={{ color: "#dfd4c9" }}>
+                Un rideau ne se choisit pas au hasard. La matière, la lumière, les plis et les
+                finitions doivent dialoguer avec votre intérieur. Nous vous accompagnons dans le
+                choix de la solution adaptée à chaque pièce.
+              </p>
+              <p style={{ color: "#dfd4c9" }}>
+                Vous choisissez le tissu, nous nous occupons du reste&nbsp;: prise de mesures,
+                confection sur mesure, livraison et pose chez vous, pour un rendu prêt à vivre.
+              </p>
+            </IntroLeftReveal>
+
+            <IntroLeftReveal delay={0.22} className="mt-9 grid grid-cols-2 gap-x-6 gap-y-4 max-w-md">
+              {["Tissu inclus", "Confection soignée", "Livraison & transport", "Pose à domicile"].map((t) => (
+                <span key={t} className="flex items-center gap-3 text-[11.5px] tracking-[0.16em] uppercase text-bone/80">
+                  <span className="w-1 h-1 rounded-full bg-bronze shrink-0" />{t}
+                </span>
+              ))}
+            </IntroLeftReveal>
+
+            <IntroLeftReveal delay={0.28} className="mt-10">
+              <a href="#devis" className="intro-cta-btn group">
+                Demander mon devis
+                <IconArrowRight className="arrow" size={13} stroke={1.7} />
+              </a>
+            </IntroLeftReveal>
+          </div>
+
+          <div className="hidden md:block md:col-span-7">
+            <IntroTile src={RD_IMG("double-hauteur")} alt="Voilages sur une fenêtre double hauteur" vh="75vh" mt="0" ty={0} delay={0.2} />
+          </div>
+        </div>
+
+        <div className="md:hidden mt-8 aspect-[3/4] overflow-hidden border border-bronze/25">
+          <SmoothImg src={RD_IMG("double-hauteur")} alt="Voilages sur une fenêtre double hauteur" />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ─── Carrousel en mouvement (motif Collections de l'accueil) ─────────── */
+
+function RdCarousel() {
+  const trackRef = React.useRef(null);
+
+  React.useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const injectKeyframe = () => {
+      const halfWidth = track.scrollWidth / 2;
+      let styleEl = document.getElementById("coll-carousel-kf");
+      if (!styleEl) {
+        styleEl = document.createElement("style");
+        styleEl.id = "coll-carousel-kf";
+        document.head.appendChild(styleEl);
+      }
+      styleEl.textContent = `@keyframes scroll-carousel { from { transform: translateX(0); } to { transform: translateX(-${halfWidth}px); } }`;
+    };
+    const raf = requestAnimationFrame(injectKeyframe);
+    window.addEventListener("resize", injectKeyframe, { passive: true });
+    window.addEventListener("load", injectKeyframe);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", injectKeyframe);
+      window.removeEventListener("load", injectKeyframe);
+    };
+  }, []);
+
+  const allCards = [...RD_CAROUSEL, ...RD_CAROUSEL];
+
+  return (
+    <section id="rideaux" className="collections-section">
+      <div className="collections-header">
+        <span className="collections-kicker-warm">Nos rideaux</span>
+        <h2 className="collections-headline">
+          Un rideau pour <em>chaque lumière.</em>
+        </h2>
+      </div>
+
+      <div className="collections-carousel-wrapper">
+        <div ref={trackRef} className="collections-carousel-track">
+          {allCards.map((card, i) => (
+            <a key={card.id + "-" + i} href="#types" className="coll-car-card" aria-label={card.title} tabIndex={i >= RD_CAROUSEL.length ? -1 : undefined}>
+              <img src={RD_IMG(card.img)} srcSet={RD_IMG_SET(card.img)} sizes="(max-width: 767px) 88vw, 34vw" alt={card.title} loading="lazy" />
+              <div className="coll-car-overlay" />
+              <div className="coll-car-tint" />
+              <div className="coll-car-info">
+                <span className="coll-car-title">{card.title}</span>
+                <span className="coll-car-desc">{card.desc}</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <p className="collections-hint">
+        <span>Survolez pour explorer · Glissez pour parcourir</span>
+      </p>
+    </section>
+  );
+}
+
+/* ─── Types de rideaux (motif Réalisations : Kicker + display) ────────── */
+
+function RdTypes() {
+  return (
+    <Section id="types" className="bg-ink">
+      <div className="grid grid-cols-12 gap-y-6 md:gap-8 items-end mb-14 md:mb-20">
+        <div className="col-span-12 md:col-span-8">
+          <Reveal><Kicker>Quatre façons d'habiller vos fenêtres</Kicker></Reveal>
+          <Reveal delay={0.08}>
+            <h2 className="display text-bone mt-5" style={{ fontSize: "clamp(2.25rem, 4.4vw, 3.75rem)" }}>
+              Choisissez votre <span className="italic text-bronze">style.</span>
+            </h2>
+          </Reveal>
+        </div>
+        <Reveal delay={0.15} className="col-span-12 md:col-span-4">
+          <p className="text-mist text-[15.5px] leading-[1.7]">
+            Nous vous conseillons la solution adaptée à la pièce, à la lumière et à l'intimité recherchée.
+          </p>
+        </Reveal>
+      </div>
+
+      <Stagger className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 sm:gap-6 lg:gap-8" stagger={0.1}>
+        {RD_TYPES.map((t) => (
+          <StaggerItem key={t.n} className="folio-tile group">
+            <a href="#devis" className="block">
+              <div className="relative overflow-hidden bg-charcoal aspect-[3/4] border border-bronze/15">
+                <img
+                  src={RD_IMG(t.img)}
+                  srcSet={RD_IMG_SET(t.img)}
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                  alt={t.title}
+                  loading="lazy"
+                  className="folio-img w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-transparent" />
+                <span className="absolute top-5 left-5 font-serif text-bone/90 text-[22px]">{t.n}</span>
+              </div>
+              <h3 className="mt-6 font-serif text-bone text-[30px] leading-tight group-hover:text-bronze transition-colors duration-500">{t.title}</h3>
+              <p className="mt-3 text-mist text-[15px] leading-[1.7]">{t.text}</p>
+            </a>
+          </StaggerItem>
+        ))}
+      </Stagger>
+    </Section>
+  );
+}
+
+/* ─── Vidéo (motif Collection Signature de l'accueil) ─────────────────── */
+
+function RdVideo() {
+  const videoRef = React.useRef(null);
+
+  // Lecture seulement quand la vidéo est visible (économie de données mobile)
+  React.useEffect(() => {
+    const v = videoRef.current;
+    if (!v || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !rdReduced()) v.play().catch(() => {});
+      else v.pause();
+    }, { threshold: 0.3 });
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+
+  const videoCol = (
+    <div className="colsig-video-col">
+      <div className="colsig-video-wrap">
+        <div className="colsig-video-zoom">
+          <video
+            ref={videoRef}
+            className="colsig-video"
+            muted
+            loop
+            playsInline
+            preload="none"
+            poster="uploads/rideaux/rideaux-salon-poster.jpg"
+            aria-label="Double rideaux dans un salon"
+          >
+            <source src="uploads/rideaux/rideaux-salon.mp4" type="video/mp4" />
+          </video>
+        </div>
+        <div className="colsig-video-overlay" />
+        <div className="colsig-play-indicator">
+          <svg width="8" height="10" viewBox="0 0 8 10" fill="currentColor" aria-hidden="true"><path d="M0 0l8 5-8 5V0z" /></svg>
+          <span>En mouvement</span>
+        </div>
+      </div>
+      <p className="colsig-caption">— Réalisation Ouaddi · Salon</p>
+    </div>
+  );
+
+  return (
+    <section
+      id="en-mouvement"
+      className="colsig-section"
+      style={{ background: "#C8B59E", borderTop: "1px solid rgba(139,111,78,0.15)", borderBottom: "1px solid rgba(139,111,78,0.15)" }}
+    >
+      <div className="colsig-container">
+        {M ? (
+          <M.div initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.25 }} transition={{ duration: 1.2, ease: [0.2, 0.7, 0.2, 1] }}>
+            {videoCol}
+          </M.div>
+        ) : videoCol}
+
+        <div className="colsig-text-col">
+          <Reveal delay={0.2} y={25}><span className="colsig-kicker">La matière en mouvement</span></Reveal>
+          <Reveal delay={0.35} y={25}>
+            <h2 className="colsig-headline">Un tissu qui <em>vit avec la lumière.</em></h2>
+          </Reveal>
+          <Reveal delay={0.5} y={25}>
+            <div className="colsig-body">
+              <p>Hauteur sous plafond, largeur des baies, orientation de la pièce&nbsp;: chaque rideau est pensé pour son emplacement exact. Les dimensions sont vérifiées avant la confection, pour un tombé régulier du rail jusqu'au sol.</p>
+              <p>Voilage seul, rideau occultant ou les deux réunis&nbsp;: nous vous aidons à trouver l'équilibre entre lumière et intimité, pièce par pièce.</p>
+            </div>
+          </Reveal>
+          <Reveal delay={0.65} y={25}>
+            <p className="colsig-sig-heading">Inclus dans chaque projet</p>
+            <ul className="colsig-sig-list">
+              <li>Le tissu de votre choix</li>
+              <li>La confection sur mesure</li>
+              <li>Le transport et la livraison</li>
+              <li>L'installation à domicile</li>
+            </ul>
+          </Reveal>
+          <Reveal delay={0.8} y={25}>
+            <div className="colsig-hairline" />
+            <a href="#devis" className="colsig-btn">
+              Demander mon devis
+              <svg className="colsig-btn-arrow" width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M1 5h12M8 1l4 4-4 4" /></svg>
+            </a>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ─── Réalisations (motif masonry + visionneuse de l'accueil) ─────────── */
+
+function RdRealisations() {
+  const [activeIdx, setActiveIdx] = React.useState(null);
+  const items = RD_FOLIO;
+  const prev = () => setActiveIdx((i) => (i - 1 + items.length) % items.length);
+  const next = () => setActiveIdx((i) => (i + 1) % items.length);
+
+  React.useEffect(() => {
+    document.body.classList.toggle("no-scroll", activeIdx !== null);
+    const onKey = (e) => {
+      if (activeIdx === null) return;
+      if (e.key === "Escape") setActiveIdx(null);
+      if (e.key === "ArrowLeft") prev();
+      if (e.key === "ArrowRight") next();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [activeIdx]);
+
+  return (
+    <Section id="realisations" className="bg-ink">
+      <div className="grid grid-cols-12 gap-y-6 md:gap-8 items-end mb-14 md:mb-20">
+        <div className="col-span-12 md:col-span-8">
+          <Reveal><Kicker>Portfolio rideaux</Kicker></Reveal>
+          <Reveal delay={0.08}>
+            <h2 className="display text-bone mt-5" style={{ fontSize: "clamp(2.25rem, 4.4vw, 3.75rem)" }}>
+              Nos récentes <span className="italic text-bronze">réalisations.</span>
+            </h2>
+          </Reveal>
+        </div>
+        <Reveal delay={0.15} className="col-span-12 md:col-span-4">
+          <p className="text-mist text-[15.5px] leading-[1.7]">
+            Voilages, occultants et double rideaux posés dans des intérieurs à Casablanca et ses environs.
+          </p>
+        </Reveal>
+      </div>
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-5 auto-rows-[180px] md:auto-rows-[220px] grid-flow-dense">
+        {items.map((p, i) => (
+          <Reveal
+            key={p.id}
+            delay={(i % 4) * 0.07}
+            className={`folio-tile relative overflow-hidden bg-charcoal cursor-pointer ${p.span === "portrait" ? "row-span-2" : "row-span-1"}`}
+          >
+            <button onClick={() => setActiveIdx(i)} className="absolute inset-0 w-full h-full text-left" aria-label={`Voir ${p.title}`}>
+              <img src={RD_IMG(p.id)} srcSet={RD_IMG_SET(p.id)} sizes="(max-width: 768px) 50vw, 25vw" alt={`${p.tag} — ${p.title}`} loading="lazy" className="folio-img w-full h-full object-cover" />
+              <div className="folio-overlay absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/20 to-transparent" />
+              <div className="folio-overlay absolute inset-0 p-5 md:p-6 flex flex-col justify-end">
+                <span className="kicker text-bronze">{p.tag}</span>
+                <h3 className="mt-1 font-serif text-bone text-[22px] md:text-[26px] leading-tight">{p.title}</h3>
+              </div>
+            </button>
+          </Reveal>
+        ))}
+      </div>
+
+      {AP && (
+        <AP>
+          {activeIdx !== null && (
+            <M.div
+              key="lb"
+              className="fixed inset-0 z-50 flex items-center justify-center lightbox-backdrop"
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+              onClick={() => setActiveIdx(null)}
+            >
+              <M.div
+                key={activeIdx}
+                onClick={(e) => e.stopPropagation()}
+                className="relative flex flex-col items-center"
+                initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}
+              >
+                <img src={RD_IMG(items[activeIdx].id)} alt={items[activeIdx].title} style={{ maxHeight: "82vh", maxWidth: "90vw", objectFit: "contain", display: "block" }} />
+                <p className="mt-4 kicker text-bronze">{items[activeIdx].tag}</p>
+                <p className="mt-1 font-serif text-bone text-[24px]">{items[activeIdx].title}</p>
+              </M.div>
+              <button onClick={() => setActiveIdx(null)} className="absolute top-5 right-5 z-10 text-bone/70 hover:text-bone" aria-label="Fermer"><IconX size={22} /></button>
+              <button onClick={(e) => { e.stopPropagation(); prev(); }} className="absolute left-2 md:left-8 z-10 text-bone/70 hover:text-bone p-3" aria-label="Précédent">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
+              </button>
+              <button onClick={(e) => { e.stopPropagation(); next(); }} className="absolute right-2 md:right-8 z-10 text-bone/70 hover:text-bone p-3" aria-label="Suivant">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6" /></svg>
+              </button>
+            </M.div>
+          )}
+        </AP>
+      )}
+    </Section>
+  );
+}
+
+/* ─── Offre & processus (motif Collection Signature 2 de l'accueil) ───── */
+
+function RdOffre() {
+  const sectionRef = React.useRef(null);
+  const imgRef = React.useRef(null);
+
+  React.useEffect(() => {
+    const section = sectionRef.current;
+    const img = imgRef.current;
+    if (!section || !img) return;
+    const onScroll = () => {
+      if (window.innerWidth < 1024) { img.style.transform = "none"; return; }
+      const rect = section.getBoundingClientRect();
+      const offset = (window.innerHeight / 2 - (rect.top + rect.height / 2)) * 0.04;
+      img.style.transform = `translateY(${Math.min(Math.max(offset, -18), 18)}px)`;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const steps = [
+    ["Échange & conseil", "Nous découvrons votre pièce, vos envies et vos besoins."],
+    ["Choix des tissus", "Vous choisissez parmi nos tissus et finitions."],
+    ["Mesures & confection", "Les dimensions sont vérifiées, puis vos rideaux sont confectionnés."],
+    ["Livraison & pose", "Nous livrons et installons, pour un rendu prêt à vivre."],
+  ];
+
+  const imageCol = (
+    <div className="colsig-video-col">
+      <div className="colsig-video-wrap">
+        <img ref={imgRef} src={RD_IMG("salon-taupe")} srcSet={RD_IMG_SET("salon-taupe")} sizes="(max-width: 1024px) 100vw, 60vw" alt="Double rideaux et voilage dans un salon" className="colsig-video" style={{ objectFit: "cover" }} loading="lazy" />
+        <div className="colsig-video-overlay" />
+      </div>
+    </div>
+  );
+
+  return (
+    <section
+      id="processus"
+      ref={sectionRef}
+      className="colsig-section"
+      style={{ background: "#C8B59E", borderTop: "1px solid rgba(139,111,78,0.15)", borderBottom: "1px solid rgba(139,111,78,0.15)", overflow: "hidden" }}
+    >
+      <div className="colsig-container">
+        <div className="colsig-text-col">
+          <Reveal delay={0.2} y={25}><span className="colsig-kicker">Une prestation complète</span></Reveal>
+          <Reveal delay={0.35} y={25}>
+            <h2 className="colsig-headline">À partir de 550&nbsp;DH <em>le mètre linéaire.</em></h2>
+          </Reveal>
+          <Reveal delay={0.5} y={25}>
+            <div className="colsig-body">
+              <p>Pour les rideaux manuels&nbsp;: tissu, confection, transport, livraison et pose inclus. Hauteur standard jusqu'à 270&nbsp;cm pour les modèles wave.</p>
+            </div>
+          </Reveal>
+          <Reveal delay={0.65} y={25}>
+            <p className="colsig-sig-heading">Du premier choix à la pose finale</p>
+            <ol className="rd-steps">
+              {steps.map(([t, d], k) => (
+                <li key={t}>
+                  <span className="rd-step-n">{String(k + 1).padStart(2, "0")}</span>
+                  <span>
+                    <span className="rd-step-t">{t}</span>
+                    <span className="rd-step-d">{d}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </Reveal>
+          <Reveal delay={0.8} y={25}>
+            <div style={{ marginTop: "2rem" }}>
+              <a href="#devis" className="colsig-btn">Obtenir mon devis</a>
+            </div>
+          </Reveal>
+        </div>
+
+        {M ? (
+          <M.div initial={{ opacity: 0, x: 30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.25 }} transition={{ duration: 1.2, ease: [0.2, 0.7, 0.2, 1] }}>
+            {imageCol}
+          </M.div>
+        ) : imageCol}
+      </div>
+    </section>
+  );
+}
+
+/* ─── Devis (motif Contact de l'accueil) → WhatsApp ───────────────────── */
+
+function RdDevis() {
+  const empty = { name: "", phone: "", type: "", city: "" };
+  const [form, setForm] = React.useState(empty);
+  const [sent, setSent] = React.useState(false);
+  const [touched, setTouched] = React.useState(false);
+
+  const update = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const valid =
+    form.name.trim().length > 1 &&
+    form.phone.replace(/\D/g, "").length >= 9 &&
+    form.type.length > 0;
+
+  const submit = (e) => {
+    e.preventDefault();
+    setTouched(true);
+    if (!valid) return;
+
+    const text = [
+      "Demande de devis rideaux — Ouaddi Living",
+      "",
+      `Nom : ${form.name.trim()}`,
+      `Téléphone : ${form.phone.trim()}`,
+      `Type de projet : ${form.type}`,
+      form.city.trim() ? `Ville : ${form.city.trim()}` : null,
+    ].filter((l) => l !== null).join("\n");
+
+    rdTrack("generate_lead", { form: "devis_rideaux", project_type: form.type });
+    if (RD_ADS.conversionSendTo) rdTrack("conversion", { send_to: RD_ADS.conversionSendTo });
+
+    const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
+    const win = window.open(url, "_blank");
+    if (!win) window.location.href = url;
+    setSent(true);
+  };
+
+  return (
+    <section id="devis" data-screen-label="devis" className="relative py-20 md:py-32 overflow-hidden">
+      <div className="absolute inset-0">
+        <SmoothImg src={RD_IMG("lumiere-filtree")} alt="" className="scale-[1.03]" />
+        <div className="absolute inset-0 bg-[#0B0B0B]/75" />
+        <div className="absolute inset-0 noise" />
+      </div>
+
+      <div className="relative z-10 mx-auto max-w-container px-6 md:px-10">
+        <div className="max-w-3xl mx-auto text-center">
+          <Reveal><Kicker>Devis rideaux</Kicker></Reveal>
+          <Reveal delay={0.08}>
+            <h2 className="display text-bone mt-5" style={{ fontSize: "clamp(2.5rem, 6vw, 5rem)" }}>
+              Parlons de <span className="italic text-bronze">vos rideaux.</span>
+            </h2>
+          </Reveal>
+          <Reveal delay={0.15}>
+            <p className="mt-6 text-mist text-[16px] md:text-[17px] leading-[1.7]">
+              Laissez-nous vos coordonnées&nbsp;: nous vous répondons sur WhatsApp pour comprendre
+              votre projet et préparer votre devis.
+            </p>
+          </Reveal>
+        </div>
+
+        <Reveal delay={0.2} className="mt-16 md:mt-20 max-w-2xl mx-auto">
+          {sent ? (
+            <div className="text-center py-16">
+              <div className="mx-auto w-14 h-14 rounded-full border border-bronze text-bronze flex items-center justify-center mb-6">
+                <IconCheck size={22} stroke={1.8} />
+              </div>
+              <h3 className="font-serif text-bone text-[32px] leading-tight">
+                Merci, <span className="italic text-bronze">{form.name.trim().split(" ")[0] || "à très vite"}</span>.
+              </h3>
+              <p className="mt-4 text-mist text-[15.5px] leading-[1.7] max-w-md mx-auto">
+                Envoyez le message préparé dans WhatsApp pour finaliser votre demande. Si WhatsApp ne s'est pas ouvert, utilisez le lien ci-dessous.
+              </p>
+              <button
+                onClick={() => { setSent(false); setForm(empty); setTouched(false); }}
+                className="mt-10 text-bronze border-b border-bronze/40 hover:border-bronze pb-1 text-[12px] tracking-[0.22em] uppercase"
+              >
+                Envoyer une autre demande
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={submit} noValidate className="space-y-8">
+              <div>
+                <label className="oll-label" htmlFor="rd-name">Nom complet</label>
+                <input id="rd-name" className="oll-input" autoComplete="name" value={form.name} onChange={update("name")} placeholder="Votre nom" />
+              </div>
+              <div>
+                <label className="oll-label" htmlFor="rd-phone">Téléphone</label>
+                <input id="rd-phone" type="tel" inputMode="tel" autoComplete="tel" className="oll-input" value={form.phone} onChange={update("phone")} placeholder="+212 ..." />
+              </div>
+              <div>
+                <label className="oll-label block mb-3">Type de projet</label>
+                <div className="flex flex-wrap gap-2">
+                  {RD_PROJECTS.map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      onClick={() => setForm((f) => ({ ...f, type: t }))}
+                      aria-pressed={form.type === t}
+                      className={`px-4 py-2 text-[12.5px] tracking-[0.12em] uppercase border transition-colors duration-500 ${
+                        form.type === t ? "border-bronze text-ink bg-bronze" : "border-bone/20 text-bone/85 hover:border-bronze hover:text-bronze"
+                      }`}
+                    >
+                      {t}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <label className="oll-label" htmlFor="rd-city">Ville <span className="normal-case tracking-normal text-mist/70">(facultatif)</span></label>
+                <input id="rd-city" list="rd-cities" autoComplete="address-level2" className="oll-input" value={form.city} onChange={update("city")} placeholder="Casablanca, Bouskoura, Dar Bouazza, Rabat..." />
+                <datalist id="rd-cities">{RD_CITIES.map((c) => <option key={c} value={c} />)}</datalist>
+              </div>
+
+              <div className="pt-4 flex flex-col items-center gap-4">
+                <BronzeButton type="submit" className="w-full md:w-auto justify-center">
+                  <IconWhatsApp size={16} stroke={1.8} />
+                  Recevoir mon devis sur WhatsApp
+                </BronzeButton>
+                {touched && !valid && (
+                  <span className="text-mist text-[12.5px]">Merci d'indiquer votre nom, un numéro valide et le type de projet.</span>
+                )}
+              </div>
+            </form>
+          )}
+        </Reveal>
+
+        <div className="mt-16 md:mt-24 flex flex-col items-center gap-6">
+          <div className="flex items-center gap-5 w-full max-w-md">
+            <span className="flex-1 h-px bg-bone/15" />
+            <span className="text-mist text-[12px] tracking-[0.28em] uppercase">ou</span>
+            <span className="flex-1 h-px bg-bone/15" />
+          </div>
+          <a
+            href={RD_WA_URL}
+            target="_blank" rel="noreferrer"
+            onClick={() => rdTrack("whatsapp_click", { location: "devis" })}
+            className="gold-underline inline-flex items-center gap-3 text-bone text-[15.5px]"
+          >
+            <IconWhatsApp size={17} stroke={1.7} className="text-bronze" />
+            Contactez-nous directement sur WhatsApp
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ─── Page ────────────────────────────────────────────────────────────── */
+
+function RideauxPage() {
+  return (
+    <>
+      <Nav links={RD_NAV} homeHref="./" ctaHref="#devis" />
+      <main>
+        <RdHero />
+        <RdIntro />
+        <RdCarousel />
+        <RdTypes />
+        <RdVideo />
+        <RdRealisations />
+        <RdOffre />
+        <RdDevis />
+      </main>
+      <Footer linkPrefix="./" />
+      <WhatsAppFloat />
+    </>
+  );
+}
+
+const rdRoot = ReactDOM.createRoot(document.getElementById("root"));
+rdRoot.render(<RideauxPage />);

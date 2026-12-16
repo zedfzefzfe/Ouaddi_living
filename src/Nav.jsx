@@ -3,10 +3,11 @@ const NAV_LINKS = [
   { label: "Collections",   href: "#collections" },
   { label: "Atelier",     href: "#collection-signature" },
   { label: "Réalisations",  href: "#realisations" },
+  { label: "Rideaux",       href: "rideaux-sur-mesure.html" },
   { label: "Contact",       href: "#contact" },
 ];
 
-function Nav() {
+function Nav({ links = NAV_LINKS, homeHref = "#accueil", ctaHref = "#contact" } = {}) {
   const [scrolled, setScrolled] = React.useState(false);
   const [hidden,   setHidden]   = React.useState(false);
   const [open, setOpen] = React.useState(false);
@@ -54,13 +55,13 @@ function Nav() {
         <div className="mx-auto max-w-container px-6 md:px-10">
           <div className="flex items-center justify-between h-28">
             {/* Logo */}
-            <a href="#accueil" className="select-none">
+            <a href={homeHref} className="select-none">
               <img src="uploads/logo.png" alt="Ouaddi Living" className="h-36 md:h-40 w-auto object-contain" />
             </a>
 
             {/* Center nav */}
             <nav className="hidden lg:flex items-center gap-10">
-              {NAV_LINKS.map((l) => (
+              {links.map((l) => (
                 <a
                   key={l.href}
                   href={l.href}
@@ -130,7 +131,7 @@ function Nav() {
                   variants={{ hidden: {}, show: { transition: { staggerChildren: 0.07, delayChildren: 0.15 } } }}
                   className="space-y-6"
                 >
-                  {NAV_LINKS.map((l) => (
+                  {links.map((l) => (
                     <M.li
                       key={l.href}
                       variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0 } }}
@@ -154,7 +155,7 @@ function Nav() {
                   className="mt-12"
                 >
                   <a
-                    href="#contact"
+                    href={ctaHref}
                     onClick={close}
                     className="inline-flex items-center gap-2.5 px-6 py-3 rounded-full text-[12px] tracking-[0.22em] uppercase font-medium"
                     style={{

@@ -1,4 +1,4 @@
-function Footer() {
+function Footer({ linkPrefix = "" } = {}) {
   return (
     <footer className="bg-ink pt-20 pb-10 border-t border-bone/10">
       <div className="mx-auto max-w-container px-6 md:px-10">
@@ -52,7 +52,7 @@ function Footer() {
                 ["Contact", "#contact"],
               ].map(([l, h]) => (
                 <li key={h}>
-                  <a href={h} className="gold-underline text-bone/85 hover:text-bone text-[14.5px]">
+                  <a href={linkPrefix + h} className="gold-underline text-bone/85 hover:text-bone text-[14.5px]">
                     {l}
                   </a>
                 </li>
