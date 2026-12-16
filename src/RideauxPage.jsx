@@ -1198,6 +1198,43 @@ function RdQuestions() {
   );
 }
 
+/* ─── Tout bouton « devis » mène droit au formulaire, curseur dans « Nom » ─ */
+
+function rdGoToForm(e) {
+  const panel = document.querySelector("#devis .rd-devis-panel") || document.getElementById("devis");
+  if (!panel) return;
+  if (e) e.preventDefault();
+  const field = document.getElementById("rd-name");
+  // Focus pendant le geste lui-même : c'est ce qui autorise le clavier à s'ouvrir sur iPhone.
+  if (field) { try { field.focus({ preventScroll: true }); } catch (_) { field.focus(); } }
+  const go = (smooth) => {
+    const top = panel.getBoundingClientRect().top;
+    const offset = top < 0 ? 96 : 24; // en remontant, l'en-tête réapparaît
+    window.scrollTo({ top: Math.max(0, window.scrollY + top - offset), behavior: smooth && !rdReduced() ? "smooth" : "auto" });
+  };
+  // Deux images d'écran : laisse le menu mobile se fermer et le défilement se débloquer.
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    go(true);
+    setTimeout(() => {
+      const t = panel.getBoundingClientRect().top;
+      if (t < 0 || t > 140) go(false);
+    }, 900);
+  }));
+  try { window.history.replaceState(null, "", "#devis"); } catch (_) {}
+}
+
+function useRdFormLinks() {
+  React.useEffect(() => {
+    const onClick = (e) => {
+      if (e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target && e.target.closest ? e.target.closest('a[href="#devis"]') : null;
+      if (a) rdGoToForm(e);
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, []);
+}
+
 /* ─── Bouton flottant « Demander un devis » (remplace WhatsApp ici) ───── */
 
 function RdQuoteFloat() {
@@ -1411,6 +1448,7 @@ function RdDevis() {
 /* ─── Page ────────────────────────────────────────────────────────────── */
 
 function RideauxPage() {
+  useRdFormLinks();
   return (
     <>
       <Nav
