@@ -36,6 +36,20 @@ const js = vendor + "\n;\n" + appMin;
 writeFileSync(join(root, "assets/rideaux/app.js"), js);
 const jsHash = createHash("sha256").update(js).digest("hex").slice(0, 10);
 
+// 1b) Pré-rendu HTML : la page complète est rendue ici (React côté serveur, dans un DOM simulé),
+// puis React la reprend dans le navigateur (hydratation). Le texte s'affiche avant le JavaScript.
+const { JSDOM } = require(join(here, "node_modules/jsdom"));
+const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: "https://ouaddi-living.vercel.app/rideaux-sur-mesure.html", runScripts: "outside-only", pretendToBeVisual: true });
+const w = dom.window;
+w.matchMedia = () => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
+w.IntersectionObserver = class { observe() {} unobserve() {} disconnect() {} };
+w.TextEncoder = TextEncoder;
+w.__RD_SSR__ = true;
+w.eval(js);
+w.eval(readFileSync(join(here, "node_modules/react-dom/umd/react-dom-server-legacy.browser.production.min.js"), "utf8"));
+const ssr = w.ReactDOMServer.renderToString(w.React.createElement(w.RideauxPage));
+if (ssr.length < 20000) throw new Error("Pré-rendu trop court : " + ssr.length);
+
 // 2) CSS : styles.css + rideaux.css, puis Tailwind (même ordre qu'avec le CDN, qui ajoutait ses styles en dernier)
 const twIn = join(here, ".tw-input.css");
 const twOut = join(here, ".tw-output.css");
@@ -55,7 +69,8 @@ const reJs = /(<!-- build:js -->)[\s\S]*?(<!-- \/build:js -->)/;
 if (!reJs.test(page)) throw new Error("Marqueurs build:js introuvables dans rideaux-sur-mesure.html");
 writeFileSync(pagePath, page
   .replace(re, `$1\n<style>${css.replace(/<\/style/gi, "<\\/style")}</style>\n$2`)
-  .replace(reJs, `$1\n<script defer src="assets/rideaux/app.js?v=${jsHash}"></script>\n$2`));
+  .replace(reJs, `$1\n<link rel="preload" as="script" href="assets/rideaux/app.js?v=${jsHash}">\n<script>/* Le script est téléchargé tout de suite, mais exécuté juste après le premier affichage de la page */document.addEventListener("DOMContentLoaded",function(){requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(function(){var s=document.createElement("script");s.src="assets/rideaux/app.js?v=${jsHash}";document.body.appendChild(s)},0)})})});</script>\n$2`)
+  .replace(/<div id="root"[^>]*>[\s\S]*?<!-- \/build:ssr -->/, () => `<div id="root" data-rd-ssr="">${ssr}</div><!-- /build:ssr -->`));
 
 const kb = (n) => (n / 1024).toFixed(1) + " Ko";
-console.log("app.js :", kb(Buffer.byteLength(js)), "| CSS intégré :", kb(Buffer.byteLength(css)));
+console.log("app.js :", kb(Buffer.byteLength(js)), "| HTML pré-rendu :", kb(Buffer.byteLength(ssr)), "| CSS intégré :", kb(Buffer.byteLength(css)));

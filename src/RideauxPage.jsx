@@ -338,64 +338,41 @@ function RdHero() {
 
       <div className="relative z-10 h-full">
         <div className="mx-auto max-w-container px-6 md:px-10 h-full flex flex-col">
-          {M && (
-            <M.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1.0, delay: 0.35, ease: [0.2, 0.7, 0.2, 1] }}
-              className="pt-40 md:pt-44"
-            >
-              <span className="kicker text-bone/80">
-                <span className="inline-block w-8 h-px bg-bronze align-middle mr-4 -translate-y-[2px]" />
-                Rideaux de luxe · Casablanca & Rabat
-              </span>
-            </M.div>
-          )}
+          {/* Texte du hero : animé en CSS pour s'afficher dès le chargement, sans attendre le JavaScript */}
+          <div className="rd-hero-in rd-hero-d1 pt-40 md:pt-44">
+            <span className="kicker text-bone/80">
+              <span className="inline-block w-8 h-px bg-bronze align-middle mr-4 -translate-y-[2px]" />
+              Rideaux de luxe · Casablanca & Rabat
+            </span>
+          </div>
 
           <div className="flex-1 flex items-end pb-12 md:pb-28">
             <div className="max-w-[1100px]">
-              {M && (
-                <>
-                  <M.h1
-                    initial={{ opacity: 0, y: 24 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 1.1, delay: 0.55, ease: [0.2, 0.7, 0.2, 1] }}
-                    className="display text-bone"
-                    style={{ fontSize: "clamp(3rem, 8vw, 7.25rem)", letterSpacing: "-0.025em" }}
-                  >
-                    Rideaux sur mesure
-                    <br />
-                    <span className="italic text-bronze">de luxe.</span>
-                  </M.h1>
+              <h1
+                className="rd-hero-in rd-hero-d2 display text-bone"
+                style={{ fontSize: "clamp(3rem, 8vw, 7.25rem)", letterSpacing: "-0.025em" }}
+              >
+                Rideaux sur mesure
+                <br />
+                <span className="italic text-bronze">de luxe.</span>
+              </h1>
 
-                  <M.p
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 1.0, delay: 0.95, ease: [0.2, 0.7, 0.2, 1] }}
-                    className="mt-10 max-w-[46ch] text-bone/80 text-[17px] md:text-[18px] leading-[1.6]"
-                  >
-                    Voilages, rideaux occultants et double rideaux confectionnés sur mesure dans des tissus choisis avec soin, pour les intérieurs d'exception à Casablanca et Rabat.
-                    <br className="hidden md:block" />
-                    <span className="block md:inline mt-2 md:mt-0 text-mist"> Conseil, confection et pose à domicile.</span>
-                  </M.p>
+              <p className="rd-hero-in rd-hero-d3 mt-10 max-w-[46ch] text-bone/80 text-[17px] md:text-[18px] leading-[1.6]">
+                Voilages, rideaux occultants et double rideaux confectionnés sur mesure dans des tissus choisis avec soin, pour les intérieurs d'exception à Casablanca et Rabat.
+                <br className="hidden md:block" />
+                <span className="block md:inline mt-2 md:mt-0 text-mist"> Conseil, confection et pose à domicile.</span>
+              </p>
 
-                  <M.div
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 1.0, delay: 1.15, ease: [0.2, 0.7, 0.2, 1] }}
-                    className="mt-12 flex flex-wrap items-center gap-5 md:gap-8"
-                  >
-                    <BronzeButton href="#devis">
-                      Demander mon devis
-                      <IconArrowRight size={16} stroke={1.8} />
-                    </BronzeButton>
-                    <GhostButton href="#rideaux">
-                      Découvrir nos rideaux
-                      <IconArrowRight className="arrow" size={16} stroke={1.6} />
-                    </GhostButton>
-                  </M.div>
-                </>
-              )}
+              <div className="rd-hero-in rd-hero-d4 mt-12 flex flex-wrap items-center gap-5 md:gap-8">
+                <BronzeButton href="#devis">
+                  Demander mon devis
+                  <IconArrowRight size={16} stroke={1.8} />
+                </BronzeButton>
+                <GhostButton href="#rideaux">
+                  Découvrir nos rideaux
+                  <IconArrowRight className="arrow" size={16} stroke={1.6} />
+                </GhostButton>
+              </div>
             </div>
           </div>
         </div>
@@ -1462,5 +1439,11 @@ function RideauxPage() {
   );
 }
 
-const rdRoot = ReactDOM.createRoot(document.getElementById("root"));
-rdRoot.render(<RideauxPage />);
+// La page est pré-rendue en HTML par scripts/build-rideaux.mjs (texte visible avant le JavaScript) :
+// React reprend alors ce HTML (hydratation) au lieu de tout reconstruire.
+window.RideauxPage = RideauxPage;
+if (!window.__RD_SSR__) {
+  const rdEl = document.getElementById("root");
+  if (rdEl.hasAttribute("data-rd-ssr")) ReactDOM.hydrateRoot(rdEl, <RideauxPage />);
+  else ReactDOM.createRoot(rdEl).render(<RideauxPage />);
+}

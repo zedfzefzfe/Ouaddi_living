@@ -6,7 +6,7 @@ function Footer({ linkPrefix = "" } = {}) {
           {/* Brand */}
           <div>
             <div>
-              <img src="uploads/logo.webp" alt="Ouaddi Living" className="h-36 md:h-40 w-auto object-contain" />
+              <img src="uploads/logo.webp" width="500" height="500" srcSet="uploads/logo-300.webp 300w, uploads/logo.webp 500w" sizes="(min-width: 768px) 160px, 144px" alt="Ouaddi Living" className="h-36 md:h-40 w-auto object-contain" />
             </div>
             <p className="mt-5 text-mist text-[14.5px] leading-[1.7] max-w-sm">
               L'élégance pour votre intérieur. Design. Luxe. Confort. Mobilier sur mesure,
