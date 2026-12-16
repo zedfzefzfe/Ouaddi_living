@@ -164,7 +164,7 @@ function RdHero() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1.0, delay: 0.35, ease: [0.2, 0.7, 0.2, 1] }}
-              className="pt-28 md:pt-32"
+              className="pt-40 md:pt-44"
             >
               <span className="kicker text-bone/80">
                 <span className="inline-block w-8 h-px bg-bronze align-middle mr-4 -translate-y-[2px]" />
