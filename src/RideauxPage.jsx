@@ -222,6 +222,100 @@ const rdPush = (event, params = {}) => {
 };
 const rdReduced = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/* ─── Vidéos : lecture automatique fiable (iPhone en mode économie d'énergie) ──
+   iOS bloque la lecture automatique quand l'iPhone est en mode économie
+   d'énergie ou batterie faible. Aucun site ne peut lever ce blocage, donc :
+   - l'affiche (première image) reste toujours visible et nette ;
+   - on relance la vidéo au premier toucher ou clic sur la page ;
+   - si elle est toujours bloquée, un bouton lecture discret apparaît
+     (un toucher sur ce bouton suffit à la lancer, même en économie d'énergie). */
+const rdBlockedVideos = new Set();
+let rdGestureBound = false;
+const rdRetryBlocked = () => {
+  rdBlockedVideos.forEach((v) => v.__rdTry && v.__rdTry());
+};
+const rdBindGesture = () => {
+  if (rdGestureBound) return;
+  rdGestureBound = true;
+  ["touchend", "click", "keydown"].forEach((t) =>
+    document.addEventListener(t, rdRetryBlocked, { passive: true, capture: true })
+  );
+};
+
+function useRdAutoplay() {
+  const videoRef = React.useRef(null);
+  const [blocked, setBlocked] = React.useState(false);
+
+  React.useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    // Conditions demandées par iOS pour la lecture automatique
+    v.muted = true;
+    v.defaultMuted = true;
+    v.setAttribute("muted", "");
+    v.setAttribute("playsinline", "");
+    v.setAttribute("webkit-playsinline", "");
+
+    let visible = false;
+    const tryPlay = () => {
+      if (!visible) return;
+      const p = v.play();
+      if (p && p.then) {
+        p.then(() => { rdBlockedVideos.delete(v); setBlocked(false); })
+         .catch(() => { rdBlockedVideos.add(v); rdBindGesture(); setBlocked(true); });
+      }
+    };
+    v.__rdTry = tryPlay;
+    const onPlaying = () => { rdBlockedVideos.delete(v); setBlocked(false); };
+    v.addEventListener("playing", onPlaying);
+
+    if (!("IntersectionObserver" in window)) { visible = true; if (!rdReduced()) tryPlay(); else setBlocked(true); }
+    const io = "IntersectionObserver" in window ? new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible) {
+        if (rdReduced()) setBlocked(true);
+        else tryPlay();
+      } else if (!v.paused) v.pause();
+    }, { threshold: 0.3 }) : null;
+    if (io) io.observe(v);
+
+    return () => {
+      if (io) io.disconnect();
+      v.removeEventListener("playing", onPlaying);
+      rdBlockedVideos.delete(v);
+      delete v.__rdTry;
+    };
+  }, []);
+
+  const playNow = (e) => {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    const v = videoRef.current;
+    if (!v) return;
+    v.muted = true;
+    const p = v.play();
+    if (p && p.then) p.then(() => setBlocked(false)).catch(() => {});
+    else setBlocked(false);
+  };
+
+  return { videoRef, blocked, playNow };
+}
+
+// Bouton lecture discret, affiché seulement si l'appareil bloque la lecture automatique
+function RdTapToPlay({ onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label="Lire la vidéo"
+      className="rd-tap-play absolute inset-0 z-[2] flex items-center justify-center"
+    >
+      <span className="rd-tap-play-btn">
+        <svg width="14" height="16" viewBox="0 0 8 10" fill="currentColor" aria-hidden="true"><path d="M0 0l8 5-8 5V0z" /></svg>
+      </span>
+    </button>
+  );
+}
+
 /* ─── Hero (motif Hero de l'accueil, avec fondu entre photos) ─────────── */
 
 function RdHero() {
@@ -244,64 +338,41 @@ function RdHero() {
 
       <div className="relative z-10 h-full">
         <div className="mx-auto max-w-container px-6 md:px-10 h-full flex flex-col">
-          {M && (
-            <M.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1.0, delay: 0.35, ease: [0.2, 0.7, 0.2, 1] }}
-              className="pt-40 md:pt-44"
-            >
-              <span className="kicker text-bone/80">
-                <span className="inline-block w-8 h-px bg-bronze align-middle mr-4 -translate-y-[2px]" />
-                Rideaux de luxe · Casablanca & Rabat
-              </span>
-            </M.div>
-          )}
+          {/* Texte du hero : animé en CSS pour s'afficher dès le chargement, sans attendre le JavaScript */}
+          <div className="rd-hero-in rd-hero-d1 pt-40 md:pt-44">
+            <span className="kicker text-bone/80">
+              <span className="inline-block w-8 h-px bg-bronze align-middle mr-4 -translate-y-[2px]" />
+              Rideaux de luxe · Casablanca & Rabat
+            </span>
+          </div>
 
           <div className="flex-1 flex items-end pb-12 md:pb-28">
             <div className="max-w-[1100px]">
-              {M && (
-                <>
-                  <M.h1
-                    initial={{ opacity: 0, y: 24 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 1.1, delay: 0.55, ease: [0.2, 0.7, 0.2, 1] }}
-                    className="display text-bone"
-                    style={{ fontSize: "clamp(3rem, 8vw, 7.25rem)", letterSpacing: "-0.025em" }}
-                  >
-                    Rideaux sur mesure
-                    <br />
-                    <span className="italic text-bronze">de luxe.</span>
-                  </M.h1>
+              <h1
+                className="rd-hero-in rd-hero-d2 display text-bone"
+                style={{ fontSize: "clamp(3rem, 8vw, 7.25rem)", letterSpacing: "-0.025em" }}
+              >
+                Rideaux sur mesure
+                <br />
+                <span className="italic text-bronze">de luxe.</span>
+              </h1>
 
-                  <M.p
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 1.0, delay: 0.95, ease: [0.2, 0.7, 0.2, 1] }}
-                    className="mt-10 max-w-[46ch] text-bone/80 text-[17px] md:text-[18px] leading-[1.6]"
-                  >
-                    Voilages, rideaux occultants et double rideaux confectionnés sur mesure dans des tissus choisis avec soin, pour les intérieurs d'exception à Casablanca et Rabat.
-                    <br className="hidden md:block" />
-                    <span className="block md:inline mt-2 md:mt-0 text-mist"> Conseil, confection et pose à domicile.</span>
-                  </M.p>
+              <p className="rd-hero-in rd-hero-d3 mt-10 max-w-[46ch] text-bone/80 text-[17px] md:text-[18px] leading-[1.6]">
+                Voilages, rideaux occultants et double rideaux confectionnés sur mesure dans des tissus choisis avec soin, pour les intérieurs d'exception à Casablanca et Rabat.
+                <br className="hidden md:block" />
+                <span className="block md:inline mt-2 md:mt-0 text-mist"> Conseil, confection et pose à domicile.</span>
+              </p>
 
-                  <M.div
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 1.0, delay: 1.15, ease: [0.2, 0.7, 0.2, 1] }}
-                    className="mt-12 flex flex-wrap items-center gap-5 md:gap-8"
-                  >
-                    <BronzeButton href="#devis">
-                      Demander mon devis
-                      <IconArrowRight size={16} stroke={1.8} />
-                    </BronzeButton>
-                    <GhostButton href="#rideaux">
-                      Découvrir nos rideaux
-                      <IconArrowRight className="arrow" size={16} stroke={1.6} />
-                    </GhostButton>
-                  </M.div>
-                </>
-              )}
+              <div className="rd-hero-in rd-hero-d4 mt-12 flex flex-wrap items-center gap-5 md:gap-8">
+                <BronzeButton href="#devis">
+                  Demander mon devis
+                  <IconArrowRight size={16} stroke={1.8} />
+                </BronzeButton>
+                <GhostButton href="#rideaux">
+                  Découvrir nos rideaux
+                  <IconArrowRight className="arrow" size={16} stroke={1.6} />
+                </GhostButton>
+              </div>
             </div>
           </div>
         </div>
@@ -328,17 +399,7 @@ const RD_INTRO_VIDEO = {
 };
 
 function RdIntroVideo() {
-  const ref = React.useRef(null);
-  React.useEffect(() => {
-    const v = ref.current;
-    if (!v || !("IntersectionObserver" in window)) return;
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !rdReduced()) v.play().catch(() => {});
-      else v.pause();
-    }, { threshold: 0.3 });
-    io.observe(v);
-    return () => io.disconnect();
-  }, []);
+  const { videoRef: ref, blocked, playNow } = useRdAutoplay();
 
   const box = (
     <div
@@ -357,6 +418,7 @@ function RdIntroVideo() {
       >
         <source src={RD_INTRO_VIDEO.src} type="video/mp4" />
       </video>
+      {blocked && <RdTapToPlay onClick={playNow} />}
     </div>
   );
   if (!M) return box;
@@ -749,19 +811,8 @@ function RdTypes() {
 /* ─── Vidéo (motif Collection Signature de l'accueil) ─────────────────── */
 
 function RdVideo() {
-  const videoRef = React.useRef(null);
-
   // Lecture seulement quand la vidéo est visible (économie de données mobile)
-  React.useEffect(() => {
-    const v = videoRef.current;
-    if (!v || !("IntersectionObserver" in window)) return;
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !rdReduced()) v.play().catch(() => {});
-      else v.pause();
-    }, { threshold: 0.3 });
-    io.observe(v);
-    return () => io.disconnect();
-  }, []);
+  const { videoRef, blocked, playNow } = useRdAutoplay();
 
   const videoCol = (
     <div className="colsig-video-col">
@@ -780,6 +831,7 @@ function RdVideo() {
             <source src="uploads/rideaux/voilages-wave-lumiere.mp4" type="video/mp4" />
           </video>
         </div>
+        {blocked && <RdTapToPlay onClick={playNow} />}
         <div className="colsig-video-overlay" />
         <div className="colsig-play-indicator">
           <svg width="8" height="10" viewBox="0 0 8 10" fill="currentColor" aria-hidden="true"><path d="M0 0l8 5-8 5V0z" /></svg>
@@ -1016,17 +1068,7 @@ function RdOffre() {
 /* ─── Tissus (fond crème, comme le carrousel de l'accueil) ────────────── */
 
 function RdTissus() {
-  const videoRef = React.useRef(null);
-  React.useEffect(() => {
-    const v = videoRef.current;
-    if (!v || !("IntersectionObserver" in window)) return;
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !rdReduced()) v.play().catch(() => {});
-      else v.pause();
-    }, { threshold: 0.3 });
-    io.observe(v);
-    return () => io.disconnect();
-  }, []);
+  const { videoRef, blocked, playNow } = useRdAutoplay();
 
   return (
     <section id="tissus" className="relative py-20 md:py-32" style={{ background: "#E8E1D5" }}>
@@ -1061,6 +1103,7 @@ function RdTissus() {
               >
                 <source src={RD_TISSUS_VIDEO.src} type="video/mp4" />
               </video>
+              {blocked && <RdTapToPlay onClick={playNow} />}
               <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
               <div className="absolute left-5 bottom-5 right-5">
                 <span className="colsig-play-indicator" style={{ position: "static", display: "inline-flex" }}>
@@ -1090,7 +1133,7 @@ function RdTissus() {
             Choisir mon tissu avec vous
             <svg className="colsig-btn-arrow" width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M1 5h12M8 1l4 4-4 4" /></svg>
           </a>
-          <span className="text-[13px]" style={{ color: "#8B7355" }}>Teintes indicatives : le rendu varie selon la lumière de chaque pièce.</span>
+          <span className="text-[13px]" style={{ color: "#6B5240" }}>Teintes indicatives : le rendu varie selon la lumière de chaque pièce.</span>
         </Reveal>
       </div>
     </section>
@@ -1396,5 +1439,11 @@ function RideauxPage() {
   );
 }
 
-const rdRoot = ReactDOM.createRoot(document.getElementById("root"));
-rdRoot.render(<RideauxPage />);
+// La page est pré-rendue en HTML par scripts/build-rideaux.mjs (texte visible avant le JavaScript) :
+// React reprend alors ce HTML (hydratation) au lieu de tout reconstruire.
+window.RideauxPage = RideauxPage;
+if (!window.__RD_SSR__) {
+  const rdEl = document.getElementById("root");
+  if (rdEl.hasAttribute("data-rd-ssr")) ReactDOM.hydrateRoot(rdEl, <RideauxPage />);
+  else ReactDOM.createRoot(rdEl).render(<RideauxPage />);
+}

@@ -57,7 +57,7 @@ function Nav({ links = NAV_LINKS, homeHref = "#accueil", ctaHref = "#contact", c
           <div className="flex items-center justify-between h-28">
             {/* Logo */}
             <a href={homeHref} className="select-none">
-              <img src="uploads/logo.png" alt="Ouaddi Living" className="h-36 md:h-40 w-auto object-contain" />
+              <img src="uploads/logo.webp" width="500" height="500" srcSet="uploads/logo-300.webp 300w, uploads/logo.webp 500w" sizes="(min-width: 768px) 160px, 144px" alt="Ouaddi Living" className="h-36 md:h-40 w-auto object-contain" />
             </a>
 
             {/* Center nav */}
