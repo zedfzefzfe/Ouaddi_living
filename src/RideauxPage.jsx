@@ -1374,21 +1374,24 @@ function RdDevis() {
               <h3 className="font-serif text-bone text-[34px] leading-tight">
                 Merci, <span className="italic text-bronze">{form.name.trim().split(" ")[0]}</span>.
               </h3>
-              {emailOk ? (
-                <p className="mt-4 text-mist text-[15.5px] leading-[1.7] max-w-md mx-auto">
-                  Votre demande est bien reçue. Notre équipe vous rappelle très vite pour préparer votre devis.
-                  Pour aller plus vite, vous pouvez aussi nous écrire sur WhatsApp.
-                </p>
-              ) : (
-                <p className="mt-4 text-mist text-[15.5px] leading-[1.7] max-w-md mx-auto">
-                  Votre demande est prête. Envoyez-la-nous sur WhatsApp en un clic pour recevoir votre devis.
-                </p>
-              )}
-              <div className="mt-9 flex justify-center">
-                <BronzeButton href={waUrl} onClick={() => rdTrack("whatsapp_click", { location: "devis_merci", email_sent: emailOk })} className="justify-center">
-                  <IconWhatsApp size={16} stroke={1.8} />
-                  {emailOk ? "Échanger sur WhatsApp" : "Envoyer ma demande sur WhatsApp"}
-                </BronzeButton>
+              <p className="mt-4 text-bone/85 text-[15.5px] leading-[1.7] max-w-md mx-auto">
+                {emailOk
+                  ? "Votre demande est bien reçue. Dernière étape : envoyez-la sur WhatsApp pour recevoir votre devis plus vite."
+                  : "Votre demande est prête. Dernière étape : envoyez-la sur WhatsApp pour recevoir votre devis."}
+              </p>
+              <div className="mt-9 flex flex-col items-center gap-3">
+                <a
+                  href={waUrl}
+                  target="_blank"
+                  rel="noopener"
+                  onClick={() => rdTrack("whatsapp_click", { location: "devis_merci", email_sent: emailOk })}
+                  className="rd-wa-cta w-full md:w-auto inline-flex items-center justify-center gap-3 px-8 py-[18px] md:px-10 md:py-5 text-[14px] md:text-[15px] font-semibold tracking-[0.14em] uppercase"
+                >
+                  <IconWhatsApp size={20} stroke={2} />
+                  Obtenir mon devis sur WhatsApp
+                  <IconArrowRight size={16} stroke={2} />
+                </a>
+                <span className="text-bone/75 text-[12.5px] tracking-[0.08em]">Votre message est déjà rédigé · il suffit d'appuyer sur Envoyer</span>
               </div>
               <button
                 onClick={() => { setSent(false); setEmailOk(false); setForm(empty); setTouched(false); }}
