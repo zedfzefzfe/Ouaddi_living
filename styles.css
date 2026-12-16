@@ -738,3 +738,11 @@ body.no-scroll { overflow: hidden; }
 }
 .rd-lb-btn:hover { color: #EFE8DC; background: rgba(184, 147, 90, 0.25); border-color: rgba(184, 147, 90, 0.5); }
 .rd-lb-btn:focus-visible { outline: 2px solid #B8935A; outline-offset: 2px; }
+
+/* Vidéo verticale de l'intro rideaux : format 9:16 d'origine, jamais recadrée */
+.rd-intro-video {
+  width: min(100%, 420px);
+}
+@media (min-width: 768px) {
+  .rd-intro-video { width: min(100%, calc(min(80vh, 760px) * 9 / 16)); }
+}

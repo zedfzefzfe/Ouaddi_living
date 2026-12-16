@@ -247,6 +247,58 @@ function RdHero() {
 
 /* ─── Intro (motif Intro de l'accueil) ────────────────────────────────── */
 
+// Vidéo verticale de la section d'introduction, affichée entière dans son format d'origine (9:16)
+const RD_INTRO_VIDEO = {
+  src: "uploads/rideaux/voilages-grande-hauteur-salle-a-manger.mp4",
+  poster: "uploads/rideaux/voilages-grande-hauteur-salle-a-manger-poster.jpg",
+};
+
+function RdIntroVideo() {
+  const ref = React.useRef(null);
+  React.useEffect(() => {
+    const v = ref.current;
+    if (!v || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !rdReduced()) v.play().catch(() => {});
+      else v.pause();
+    }, { threshold: 0.3 });
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+
+  const box = (
+    <div
+      className="rd-intro-video relative overflow-hidden border border-bronze/25 bg-ink"
+      style={{ aspectRatio: "9 / 16" }}
+    >
+      <video
+        ref={ref}
+        className="absolute inset-0 w-full h-full object-cover"
+        muted
+        loop
+        playsInline
+        preload="none"
+        poster={RD_INTRO_VIDEO.poster}
+        aria-label="Voilages à plis wave en double hauteur autour d'une salle à manger"
+      >
+        <source src={RD_INTRO_VIDEO.src} type="video/mp4" />
+      </video>
+    </div>
+  );
+  if (!M) return box;
+  return (
+    <M.div
+      className="w-full flex justify-center md:justify-end"
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 1.0, delay: 0.2, ease: [0.2, 0.7, 0.2, 1] }}
+    >
+      {box}
+    </M.div>
+  );
+}
+
 function RdIntro() {
   return (
     <section
@@ -294,13 +346,9 @@ function RdIntro() {
             </IntroLeftReveal>
           </div>
 
-          <div className="hidden md:block md:col-span-7">
-            <IntroTile src={RD_IMG("chambre-voilage-occultant")} alt="Voilage et rideau occultant dans une chambre" vh="75vh" mt="0" ty={0} delay={0.2} />
+          <div className="col-span-12 md:col-span-7 mt-10 md:mt-0 flex justify-center md:justify-end">
+            <RdIntroVideo />
           </div>
-        </div>
-
-        <div className="md:hidden mt-8 aspect-[3/4] overflow-hidden border border-bronze/25">
-          <SmoothImg src={RD_IMG("chambre-voilage-occultant")} alt="Voilage et rideau occultant dans une chambre" />
         </div>
       </div>
     </section>
