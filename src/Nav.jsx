@@ -7,7 +7,8 @@ const NAV_LINKS = [
   { label: "Contact",       href: "#contact" },
 ];
 
-function Nav({ links = NAV_LINKS, homeHref = "#accueil", ctaHref = "#contact" } = {}) {
+// cta (facultatif) : bouton d'appel à l'action visible dans l'en-tête, ex. { label: "Demander un devis", short: "Devis", href: "#devis", onClick }
+function Nav({ links = NAV_LINKS, homeHref = "#accueil", ctaHref = "#contact", cta = null } = {}) {
   const [scrolled, setScrolled] = React.useState(false);
   const [hidden,   setHidden]   = React.useState(false);
   const [open, setOpen] = React.useState(false);
@@ -60,7 +61,7 @@ function Nav({ links = NAV_LINKS, homeHref = "#accueil", ctaHref = "#contact" } 
             </a>
 
             {/* Center nav */}
-            <nav className="hidden lg:flex items-center gap-10">
+            <nav className={`hidden ${cta ? "xl:flex" : "lg:flex"} items-center gap-10`}>
               {links.map((l) => (
                 <a
                   key={l.href}
@@ -72,8 +73,30 @@ function Nav({ links = NAV_LINKS, homeHref = "#accueil", ctaHref = "#contact" } 
               ))}
             </nav>
 
+            {/* Appel à l'action de la page (ex. Demander un devis) */}
+            {cta && (
+              <div className="flex items-center gap-3 xl:gap-0">
+                <a
+                  href={cta.href}
+                  onClick={cta.onClick}
+                  className="nav-cta inline-flex items-center gap-2.5 bg-bronze text-ink font-medium uppercase hover:bg-[#C9A46E] transition-colors duration-500 px-4 py-2.5 text-[11px] tracking-[0.16em] md:px-6 md:py-3 md:text-[12px] md:tracking-[0.2em]"
+                >
+                  <span className="md:hidden">{cta.short || cta.label}</span>
+                  <span className="hidden md:inline">{cta.label}</span>
+                  <IconArrowRight size={14} stroke={1.8} />
+                </a>
+                <button
+                  onClick={() => setOpen(true)}
+                  className="xl:hidden text-bone p-2 -mr-2"
+                  aria-label="Ouvrir le menu"
+                >
+                  <IconMenu size={24} />
+                </button>
+              </div>
+            )}
+
             {/* Contactez nous (desktop) */}
-            <div className="hidden lg:flex" style={{ visibility: "hidden", pointerEvents: "none" }}>
+            <div className={cta ? "hidden" : "hidden lg:flex"} style={{ visibility: "hidden", pointerEvents: "none" }}>
               <a
                 href="#contact"
                 className="relative inline-flex items-center gap-2.5 px-6 py-2.5 rounded-full text-[11.5px] tracking-[0.22em] uppercase font-medium overflow-hidden group"
@@ -97,7 +120,7 @@ function Nav({ links = NAV_LINKS, homeHref = "#accueil", ctaHref = "#contact" } 
             {/* Mobile toggle */}
             <button
               onClick={() => setOpen(true)}
-              className="lg:hidden text-bone p-2 -mr-2"
+              className={cta ? "hidden" : "lg:hidden text-bone p-2 -mr-2"}
               aria-label="Ouvrir le menu"
             >
               <IconMenu size={24} />
@@ -155,8 +178,8 @@ function Nav({ links = NAV_LINKS, homeHref = "#accueil", ctaHref = "#contact" } 
                   className="mt-12"
                 >
                   <a
-                    href={ctaHref}
-                    onClick={close}
+                    href={cta ? cta.href : ctaHref}
+                    onClick={(e) => { if (cta && cta.onClick) cta.onClick(e); close(); }}
                     className="inline-flex items-center gap-2.5 px-6 py-3 rounded-full text-[12px] tracking-[0.22em] uppercase font-medium"
                     style={{
                       background: "linear-gradient(135deg, #c9a96e 0%, #e8c97a 50%, #c9a96e 100%)",
@@ -167,7 +190,7 @@ function Nav({ links = NAV_LINKS, homeHref = "#accueil", ctaHref = "#contact" } 
                     <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
                     </svg>
-                    Contactez&#8202;nous
+                    {cta ? cta.label : <>Contactez&#8202;nous</>}
                   </a>
                 </M.div>
               </div>

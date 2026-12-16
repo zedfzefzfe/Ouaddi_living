@@ -1083,10 +1083,13 @@ function RdQuoteFloat() {
       onClick={() => rdTrack("devis_button_click", { location: "floating" })}
       aria-hidden={hide}
       tabIndex={hide ? -1 : 0}
-      className={`fixed z-40 bottom-5 right-5 md:bottom-8 md:right-8 inline-flex items-center gap-3 px-6 py-4 bg-bronze text-ink text-[12px] font-medium tracking-[0.18em] uppercase shadow-[0_12px_30px_-8px_rgba(184,147,90,0.55)] hover:bg-[#C9A46E] transition-all duration-500 ${hide ? "opacity-0 translate-y-4 pointer-events-none" : "opacity-100 translate-y-0"}`}
+      className={`rd-float-cta fixed z-40 left-4 right-4 bottom-4 md:left-auto md:right-8 md:bottom-8 inline-flex items-center justify-center gap-3 px-7 py-[18px] md:px-9 md:py-5 text-ink text-[13px] md:text-[14px] font-semibold tracking-[0.18em] uppercase transition-all duration-500 ${hide ? "opacity-0 translate-y-4 pointer-events-none" : "opacity-100 translate-y-0"}`}
     >
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /><path d="M9 13h6M9 17h4" />
+      </svg>
       Demander un devis
-      <IconArrowRight size={15} stroke={1.8} />
+      <IconArrowRight size={16} stroke={2} className="rd-float-arrow" />
     </a>
   );
 }
@@ -1239,7 +1242,12 @@ function RdDevis() {
 function RideauxPage() {
   return (
     <>
-      <Nav links={RD_NAV} homeHref="./" ctaHref="#devis" />
+      <Nav
+        links={RD_NAV}
+        homeHref="./"
+        ctaHref="#devis"
+        cta={{ label: "Demander un devis", short: "Devis", href: "#devis", onClick: () => rdTrack("devis_button_click", { location: "navbar" }) }}
+      />
       <main>
         <RdHero />
         <RdIntro />
@@ -1253,6 +1261,8 @@ function RideauxPage() {
         <RdQuestions />
       </main>
       <Footer linkPrefix="./" />
+      {/* Espace pour que le bouton flottant ne cache pas le bas du pied de page sur mobile */}
+      <div className="h-24 md:hidden bg-ink" aria-hidden="true" />
       <RdQuoteFloat />
     </>
   );
