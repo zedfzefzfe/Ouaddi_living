@@ -72,8 +72,8 @@ const RD_FOLIO = [
   { id: "voilage-blanc-wave",          title: "Séjour",               tag: "Voilage blanc",                 span: "portrait" },
 ];
 
-// Tissus. La vidéo vient de notre salon ; pour la changer, remplacer les fichiers ici.
-const RD_TISSUS_VIDEO = { src: "uploads/rideaux/tissu-mouvement.mp4", poster: "uploads/rideaux/tissu-mouvement-poster.jpg" };
+// Tissus. Vidéo d'une réalisation Ouaddi (voilages double hauteur) ; pour la changer, remplacer les fichiers ici.
+const RD_TISSUS_VIDEO = { src: "uploads/rideaux/voilages-double-hauteur.mp4", poster: "uploads/rideaux/voilages-double-hauteur-poster.jpg" };
 const RD_TISSUS = [
   { name: "Une large palette de teintes", use: "Du blanc au gris anthracite, en passant par les tons sable, taupe et colorés : nous vous aidons à choisir la teinte qui s'accorde à votre intérieur.", img: "nuancier-voilages" },
   { name: "Des voilages naturels",        use: "Des voilages à l'aspect naturel et texturé, qui laissent passer une lumière douce et préservent votre intimité.", img: "voilages-naturels" },
@@ -83,8 +83,6 @@ const RD_TISSUS = [
 // confirm: true = réponse prudente à faire valider par Ouaddi Living.
 // hidden: true  = question prête mais non affichée tant que la réponse n'est pas confirmée.
 const RD_FAQ = [
-  { q: "Quel est le prix de rideaux sur mesure ?",
-    a: "À partir de 550 DH le mètre linéaire pour les rideaux manuels, tissu, confection, transport, livraison et pose inclus. Le prix exact dépend du tissu choisi et des dimensions de vos fenêtres : nous vous l'indiquons dans votre devis." },
   { q: "La pose est-elle comprise ?",
     a: "Oui. Nous livrons et installons vos rideaux chez vous, pour un rendu prêt à vivre dès notre départ." },
   { q: "Venez-vous prendre les mesures ?",
@@ -107,6 +105,8 @@ const RD_FAQ = [
     a: "À compléter par Ouaddi Living.", hidden: true, confirm: true },
   { q: "Proposez-vous des rideaux motorisés ?",
     a: "À compléter par Ouaddi Living.", hidden: true, confirm: true },
+  { q: "Quel est le prix de rideaux sur mesure ?",
+    a: "Chaque projet est unique : le tarif dépend du tissu choisi, des finitions et des dimensions de vos fenêtres. Après un premier échange, nous vous remettons un devis personnalisé et détaillé, confection, livraison et pose comprises." },
 ];
 
 const RD_PROJECTS = ["Villa", "Appartement", "Salon", "Autre"];
@@ -645,11 +645,11 @@ function RdOffre() {
         <div className="colsig-text-col">
           <Reveal delay={0.2} y={25}><span className="colsig-kicker">Une prestation complète</span></Reveal>
           <Reveal delay={0.35} y={25}>
-            <h2 className="colsig-headline">À partir de 550&nbsp;DH <em>le mètre linéaire.</em></h2>
+            <h2 className="colsig-headline">Le sur-mesure, <em>pensé dans chaque détail.</em></h2>
           </Reveal>
           <Reveal delay={0.5} y={25}>
             <div className="colsig-body">
-              <p>Pour les rideaux manuels&nbsp;: tissu, confection, transport, livraison et pose inclus. Hauteur standard jusqu'à 270&nbsp;cm pour les modèles wave.</p>
+              <p>Du choix du tissu à la pose finale, nous prenons tout en charge&nbsp;: conseil, confection, livraison et installation chez vous. Une prestation complète, pour des rideaux qui habillent votre intérieur avec élégance.</p>
             </div>
           </Reveal>
           <Reveal delay={0.65} y={25}>
@@ -727,7 +727,7 @@ function RdTissus() {
                 className="absolute inset-0 w-full h-full object-cover"
                 muted loop playsInline preload="none"
                 poster={RD_TISSUS_VIDEO.poster}
-                aria-label="Voilage en mouvement"
+                aria-label="Voilages sur une baie en double hauteur, dans un salon"
               >
                 <source src={RD_TISSUS_VIDEO.src} type="video/mp4" />
               </video>
@@ -735,7 +735,7 @@ function RdTissus() {
               <div className="absolute left-5 bottom-5 right-5">
                 <span className="colsig-play-indicator" style={{ position: "static", display: "inline-flex" }}>
                   <svg width="8" height="10" viewBox="0 0 8 10" fill="currentColor" aria-hidden="true"><path d="M0 0l8 5-8 5V0z" /></svg>
-                  <span>Le tombé du tissu</span>
+                  <span>Voilages · double hauteur</span>
                 </span>
               </div>
             </div>
@@ -785,7 +785,7 @@ function RdQuestions() {
           </Reveal>
           <Reveal delay={0.15}>
             <p className="mt-6 text-mist text-[15.5px] leading-[1.7] max-w-[42ch]">
-              Prix, délais, prise de mesures, choix du tissu : les réponses aux questions que l'on nous pose le plus.
+              Délais, prise de mesures, choix du tissu, pose : les réponses aux questions que l'on nous pose le plus.
             </p>
           </Reveal>
           <Reveal delay={0.2} className="mt-9">
