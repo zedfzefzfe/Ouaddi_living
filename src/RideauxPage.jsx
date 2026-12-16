@@ -318,6 +318,11 @@ function RdIntro() {
               </h2>
             </IntroLeftReveal>
 
+            {/* Mobile : la vidéo vient juste après le titre */}
+            <div className="md:hidden mt-9 flex justify-center">
+              <RdIntroVideo />
+            </div>
+
             <IntroLeftReveal delay={0.16} className="mt-9 space-y-6 max-w-[52ch] text-[16.5px] leading-[1.75]">
               <p style={{ color: "#dfd4c9" }}>
                 Un rideau ne se choisit pas au hasard. La matière, la lumière, les plis et les
@@ -346,7 +351,7 @@ function RdIntro() {
             </IntroLeftReveal>
           </div>
 
-          <div className="col-span-12 md:col-span-7 mt-10 md:mt-0 flex justify-center md:justify-end">
+          <div className="hidden md:flex md:col-span-7 justify-end">
             <RdIntroVideo />
           </div>
         </div>
