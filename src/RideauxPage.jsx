@@ -121,9 +121,10 @@ const RD_EMAILJS = {
   publicKey: "nJvi0YNaPwFYlHgkE",
 };
 
-// CRM : coller ici l'adresse (webhook ou API) qui reçoit les demandes en JSON.
+// CRM Ouaddi (application lead-crm, base Supabase) : coller ici l'URL du projet Supabase
+// et sa clé publishable / anon (publique, faite pour la page). JAMAIS la clé secrète service_role.
 // Vide = aucun envoi vers le CRM.
-const RD_CRM = { endpoint: "" };
+const RD_CRM = { supabaseUrl: "", publishableKey: "" };
 
 const rdWithTimeout = (ms) => {
   if (typeof AbortController !== "function") return { signal: undefined, done: () => {} };
@@ -179,19 +180,33 @@ const rdSendEmail = async (lead) => {
   }
 };
 
-// Envoie la demande au CRM (JSON). Sans effet tant que RD_CRM.endpoint est vide.
+// Crée la demande dans le CRM (table leads, statut « Nouveau » par défaut,
+// autorisé pour les visiteurs par la règle anon_insert_new_leads). Sans effet tant que RD_CRM est vide.
 const rdSendCrm = async (lead) => {
-  if (!RD_CRM.endpoint) return false;
+  if (!RD_CRM.supabaseUrl || !RD_CRM.publishableKey) return false;
   const t = rdWithTimeout(10000);
   try {
-    const res = await fetch(RD_CRM.endpoint, {
+    const res = await fetch(`${RD_CRM.supabaseUrl.replace(/\/$/, "")}/rest/v1/leads`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ source: "site-rideaux-sur-mesure", ...lead }),
+      keepalive: true,
+      headers: {
+        apikey: RD_CRM.publishableKey,
+        "Content-Type": "application/json",
+        Prefer: "return=minimal",
+      },
+      body: JSON.stringify({
+        nom: lead.name,
+        telephone: lead.phone,
+        ville: lead.city,
+        source: "landing",
+        notes: `Rideaux sur mesure · Projet : ${lead.type}`,
+      }),
       signal: t.signal,
     });
+    if (!res.ok) console.warn("CRM : demande non enregistrée", res.status);
     return res.ok;
-  } catch (_) {
+  } catch (err) {
+    console.warn("CRM : demande non enregistrée", err);
     return false;
   } finally {
     t.done();
