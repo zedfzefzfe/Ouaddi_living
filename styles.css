@@ -777,3 +777,25 @@ body.no-scroll { overflow: hidden; }
 .rd-devis .oll-input { border-bottom-color: rgba(239, 232, 220, 0.45); }
 .rd-devis .oll-input:focus { border-bottom-color: var(--bronze); }
 .rd-devis .oll-input::placeholder { color: rgba(239, 232, 220, 0.5); }
+
+/* Rideaux : bouton flottant « Demander un devis » plus visible (dégradé or, halo doux qui respire) */
+.rd-float-cta {
+  background: linear-gradient(135deg, #C9A96E 0%, #E8C97A 50%, #C9A96E 100%);
+  border: 1px solid rgba(255, 236, 190, 0.55);
+  box-shadow: 0 14px 34px -10px rgba(232, 201, 122, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  animation: rd-cta-glow 2.8s ease-in-out infinite;
+  padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px) * 0.25);
+}
+.rd-float-cta:hover { background: linear-gradient(135deg, #E8C97A 0%, #F5DFA0 50%, #E8C97A 100%); }
+.rd-float-cta .rd-float-arrow { transition: transform 500ms cubic-bezier(.2,.7,.2,1); }
+.rd-float-cta:hover .rd-float-arrow { transform: translateX(5px); }
+@keyframes rd-cta-glow {
+  0%, 100% { box-shadow: 0 14px 34px -10px rgba(232, 201, 122, 0.55), 0 0 0 0 rgba(232, 201, 122, 0.45), inset 0 1px 0 rgba(255,255,255,0.25); }
+  50%      { box-shadow: 0 14px 40px -8px rgba(232, 201, 122, 0.85), 0 0 0 10px rgba(232, 201, 122, 0), inset 0 1px 0 rgba(255,255,255,0.25); }
+}
+@media (min-width: 768px) {
+  .rd-float-cta { padding-bottom: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rd-float-cta { animation: none; }
+}
